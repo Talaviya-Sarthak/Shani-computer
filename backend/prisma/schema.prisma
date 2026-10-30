@@ -1,0 +1,616 @@
+// Shani Computer - Prisma Schema
+// Target Database: Supabase PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+}
+
+enum CategoryType {
+  GOVT_JOB
+  PRIVATE_JOB
+  CAREER_UPDATE
+  GOVT_SERVICE
+  GOVT_SCHEME
+  EDUCATION
+  BUSINESS_SERVICE
+  PRODUCT
+  ARTICLE
+  PROPERTY
+}
+
+enum CareerUpdateType {
+  RESULT
+  ADMIT_CARD
+  ANSWER_KEY
+  EXAM_SCHEDULE
+}
+
+enum EducationSubCategory {
+  CCC
+  COMPUTER_LEARNING
+  COMPETITIVE_EXAM
+  GENERAL
+}
+
+enum LanguageAvailability {
+  GUJARATI
+  ENGLISH
+  BOTH
+}
+
+enum ProductAvailability {
+  IN_STOCK
+  OUT_OF_STOCK
+  ON_DEMAND
+}
+
+enum IpoType {
+  MAINBOARD
+  SME
+}
+
+enum IpoStatus {
+  UPCOMING
+  OPEN
+  CLOSED
+  LISTED
+}
+
+enum PropertyListingType {
+  FOR_SALE
+  FOR_RENT
+  FOR_LEASE
+}
+
+enum PropertyCategory {
+  RESIDENTIAL
+  COMMERCIAL
+  APARTMENT
+  INDEPENDENT_HOUSE
+  PLOT
+  SHOP
+  OFFICE
+  AGRICULTURAL
+}
+
+enum PropertyStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum EnquiryCategory {
+  COMPUTER_SERVICES
+  PRODUCTS
+  GOVT_SERVICES
+  JOBS
+  PROPERTY
+  GENERAL
+}
+
+enum EnquiryStatus {
+  PENDING
+  CONTACTED
+  RESOLVED
+  SPAM
+}
+
+// -------------------------------------------------------------
+// 1. Authentication & Admin Models
+// -------------------------------------------------------------
+model Admin {
+  id            String             @id @default(uuid())
+  email         String             @unique
+  passwordHash  String
+  fullName      String
+  role          Role               @default(SUPER_ADMIN)
+  isActive      Boolean            @default(true)
+  lastLoginAt   DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  refreshTokens AdminRefreshToken[]
+  activityLogs  AdminActivityLog[]
+
+  @@map("admins")
+}
+
+model AdminRefreshToken {
+  id         String   @id @default(uuid())
+  adminId    String
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  revoked    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  admin      Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@map("admin_refresh_tokens")
+}
+
+model AdminActivityLog {
+  id         String   @id @default(uuid())
+  adminId    String
+  action     String   // CREATE, UPDATE, DELETE, LOGIN, LOGOUT
+  entityType String   // GovernmentJob, Product, etc.
+  entityId   String?
+  details    String?  // JSON or brief description
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+  admin      Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([entityType])
+  @@map("admin_activity_logs")
+}
+
+// -------------------------------------------------------------
+// 2. CMS & Dynamic Categories
+// -------------------------------------------------------------
+model Category {
+  id            String              @id @default(uuid())
+  type          CategoryType
+  nameEn        String
+  nameGu        String
+  slug          String
+  descriptionEn String?
+  descriptionGu String?
+  icon          String?
+  sortOrder     Int                 @default(0)
+  isActive      Boolean             @default(true)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  govtJobs      GovernmentJob[]
+  services      GovernmentService[]
+  schemes       GovernmentScheme[]
+  eduResources  EducationalResource[]
+  products      Product[]
+  articles      Article[]
+
+  @@unique([type, slug])
+  @@index([type])
+  @@map("categories")
+}
+
+model DynamicPage {
+  id              String   @id @default(uuid())
+  titleEn         String
+  titleGu         String
+  slug            String   @unique
+  contentEn       String
+  contentGu       String
+  metaTitle       String?
+  metaDescription String?
+  isPublished     Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("dynamic_pages")
+}
+
+model WebsiteSetting {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  valueJson   String   // JSON string configuration
+  description String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("website_settings")
+}
+
+model MediaFile {
+  id           String   @id @default(uuid())
+  filename     String
+  originalName String
+  mimeType     String
+  fileSize     Int
+  fileUrl      String
+  storagePath  String
+  bucketName   String   @default("shani-computer")
+  uploadedBy   String?
+  createdAt    DateTime @default(now())
+
+  @@index([bucketName])
+  @@map("media_files")
+}
+
+// -------------------------------------------------------------
+// 3. Module 1: Jobs & Career
+// -------------------------------------------------------------
+model GovernmentJob {
+  id                 String    @id @default(uuid())
+  titleEn            String
+  titleGu            String
+  slug               String    @unique
+  organizationEn     String
+  organizationGu     String
+  departmentEn       String?
+  departmentGu       String?
+  advtNumber         String?
+  totalVacancies     Int?
+  qualificationEn    String
+  qualificationGu    String
+  ageLimit           String?
+  applicationFeesEn  String?
+  applicationFeesGu  String?
+  salaryEn           String?
+  salaryGu           String?
+  selectionProcessEn String?
+  selectionProcessGu String?
+  startDate          DateTime?
+  endDate            DateTime?
+  officialPdfUrl     String?
+  applyUrl           String?
+  descriptionEn      String
+  descriptionGu      String
+  locationEn         String    @default("Gujarat")
+  locationGu         String    @default("ગુજરાત")
+  categoryId         String?
+  isFeatured         Boolean   @default(false)
+  isActive           Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  category           Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([isActive, isFeatured])
+  @@index([endDate])
+  @@map("government_jobs")
+}
+
+model PrivateJob {
+  id              String    @id @default(uuid())
+  titleEn         String
+  titleGu         String
+  slug            String    @unique
+  companyName     String
+  companyLogo     String?
+  locationEn      String
+  locationGu      String
+  salaryRange     String?
+  experience      String?
+  qualificationEn String
+  qualificationGu String
+  skills          String?
+  employmentType  String    @default("Full Time")
+  descriptionEn   String
+  descriptionGu   String
+  applyLink       String?
+  contactInfo     String?
+  isFeatured      Boolean   @default(false)
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([isActive, isFeatured])
+  @@map("private_jobs")
+}
+
+model CareerUpdate {
+  id            String           @id @default(uuid())
+  titleEn       String
+  titleGu       String
+  slug          String           @unique
+  type          CareerUpdateType
+  organization  String
+  fileUrl       String?
+  externalLink  String?
+  descriptionEn String?
+  descriptionGu String?
+  publishDate   DateTime         @default(now())
+  isActive      Boolean          @default(true)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([type, isActive])
+  @@map("career_updates")
+}
+
+// -------------------------------------------------------------
+// 4. Module 2: Government Services & Schemes
+// -------------------------------------------------------------
+model GovernmentService {
+  id               String    @id @default(uuid())
+  titleEn          String
+  titleGu          String
+  slug             String    @unique
+  categoryId       String?
+  descriptionEn    String
+  descriptionGu    String
+  eligibilityEn    String?
+  eligibilityGu    String?
+  documentsEn      String?
+  documentsGu      String?
+  processEn        String?
+  processGu        String?
+  feesEn           String?
+  feesGu           String?
+  officialPortalUrl String?
+  applyUrl         String?
+  faqJson          String?   // JSON string of QA pairs
+  imageUrl         String?
+  isFeatured       Boolean   @default(false)
+  isActive         Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  category         Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([isActive, isFeatured])
+  @@map("government_services")
+}
+
+model GovernmentScheme {
+  id               String    @id @default(uuid())
+  titleEn          String
+  titleGu          String
+  slug             String    @unique
+  categoryId       String?
+  descriptionEn    String
+  descriptionGu    String
+  eligibilityEn    String?
+  eligibilityGu    String?
+  benefitsEn       String?
+  benefitsGu       String?
+  documentsEn      String?
+  documentsGu      String?
+  processEn        String?
+  processGu        String?
+  officialPortalUrl String?
+  applyUrl         String?
+  faqJson          String?   // JSON string of QA pairs
+  imageUrl         String?
+  isFeatured       Boolean   @default(false)
+  isActive         Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  category         Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([isActive, isFeatured])
+  @@map("government_schemes")
+}
+
+// -------------------------------------------------------------
+// 5. Module 3: Education & Student Resources
+// -------------------------------------------------------------
+model EducationalResource {
+  id                 String               @id @default(uuid())
+  titleEn            String
+  titleGu            String
+  slug               String               @unique
+  categoryId         String?
+  subcategory        EducationSubCategory @default(GENERAL)
+  descriptionEn      String?
+  descriptionGu      String?
+  fileUrl            String?
+  externalDownloadUrl String?
+  thumbnailUrl       String?
+  fileSize           String?
+  language           LanguageAvailability @default(BOTH)
+  isFeatured         Boolean              @default(false)
+  isActive           Boolean              @default(true)
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  category           Category?            @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([subcategory, isActive])
+  @@map("educational_resources")
+}
+
+model University {
+  id           String   @id @default(uuid())
+  nameEn       String
+  nameGu       String
+  slug         String   @unique
+  logoUrl      String?
+  locationEn   String
+  locationGu   String
+  websiteUrl   String
+  admissionUrl String?
+  examUrl      String?
+  resultsUrl   String?
+  descriptionEn String?
+  descriptionGu String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive])
+  @@map("universities")
+}
+
+model Newspaper {
+  id           String   @id @default(uuid())
+  nameEn       String
+  nameGu       String
+  logoUrl      String?
+  websiteUrl   String
+  ePaperUrl    String?
+  descriptionEn String?
+  descriptionGu String?
+  category     String   @default("Daily")
+  sortOrder    Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive])
+  @@map("newspapers")
+}
+
+// -------------------------------------------------------------
+// 6. Module 4: Shani Computer Business Services & Products
+// -------------------------------------------------------------
+model BusinessService {
+  id            String   @id @default(uuid())
+  titleEn       String
+  titleGu       String
+  slug          String   @unique
+  shortDescEn   String
+  shortDescGu   String
+  descriptionEn String
+  descriptionGu String
+  icon          String?
+  imageUrl      String?
+  featuresJson  String?  // Array of key features in JSON
+  estimatedTime String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isActive])
+  @@map("business_services")
+}
+
+model Product {
+  id                 String              @id @default(uuid())
+  nameEn             String
+  nameGu             String
+  slug               String              @unique
+  categoryId         String?
+  price              Float?
+  originalPrice      Float?
+  shortDescEn        String?
+  shortDescGu        String?
+  descriptionEn      String
+  descriptionGu      String
+  specificationsJson String?             // JSON object of key-value specs
+  imagesJson         String?             // JSON array of image URLs
+  availability       ProductAvailability @default(IN_STOCK)
+  isFeatured         Boolean             @default(false)
+  isActive           Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  category           Category?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([isActive, isFeatured])
+  @@map("products")
+}
+
+// -------------------------------------------------------------
+// 7. Module 5: Information & News (Inspire Stories)
+// -------------------------------------------------------------
+model Article {
+  id           String    @id @default(uuid())
+  titleEn      String
+  titleGu      String
+  slug         String    @unique
+  categoryId   String?
+  summaryEn    String
+  summaryGu    String
+  contentEn    String
+  contentGu    String
+  thumbnailUrl String?
+  authorName   String    @default("Shani Computer Editorial")
+  tags         String?   // Comma-separated or search tags
+  viewCount    Int       @default(0)
+  isFeatured   Boolean   @default(false)
+  isPublished  Boolean   @default(true)
+  publishedAt  DateTime  @default(now())
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  category     Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([isPublished, isFeatured])
+  @@map("articles")
+}
+
+// -------------------------------------------------------------
+// 8. Module 6: IPO Information
+// -------------------------------------------------------------
+model IpoRecord {
+  id               String    @id @default(uuid())
+  companyName      String
+  symbol           String?
+  logoUrl          String?
+  ipoType          IpoType   @default(MAINBOARD)
+  status           IpoStatus @default(UPCOMING)
+  priceBand        String?
+  issueSize        String?
+  lotSize          String?
+  gmp              String?
+  openDate         DateTime?
+  closeDate        DateTime?
+  allotmentDate    DateTime?
+  listingDate      DateTime?
+  listingExchange  String?   @default("BSE, NSE")
+  subscriptionInfo String?
+  overviewEn       String
+  overviewGu       String
+  officialLink     String?
+  sourceName       String    @default("NSE / BSE Official Filings")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status])
+  @@map("ipo_records")
+}
+
+// -------------------------------------------------------------
+// 9. Module 7: Property Listings
+// -------------------------------------------------------------
+model Property {
+  id           String              @id @default(uuid())
+  titleEn      String
+  titleGu      String
+  slug         String              @unique
+  listingType  PropertyListingType @default(FOR_SALE)
+  category     PropertyCategory    @default(RESIDENTIAL)
+  price        Float
+  priceDisplay String
+  city         String              @default("Ahmedabad")
+  area         String
+  addressEn    String
+  addressGu    String
+  bhk          String?
+  bedrooms     Int?
+  bathrooms    Int?
+  areaSqft     Float?
+  ownerName    String
+  ownerPhone   String
+  imagesJson   String?             // JSON array of image URLs
+  isFeatured   Boolean             @default(false)
+  status       PropertyStatus      @default(PENDING)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([status, city])
+  @@index([isFeatured])
+  @@map("properties")
+}
+
+// -------------------------------------------------------------
+// 10. Module 8: Contact & Enquiries
+// -------------------------------------------------------------
+model ContactEnquiry {
+  id         String          @id @default(uuid())
+  name       String
+  email      String?
+  phone      String
+  category   EnquiryCategory @default(GENERAL)
+  subject    String
+  message    String
+  status     EnquiryStatus   @default(PENDING)
+  adminNotes String?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@index([status, category])
+  @@map("contact_enquiries")
+}
+
