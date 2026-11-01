@@ -16,6 +16,7 @@ import {
   LogOut,
   ExternalLink,
   Shield,
+  Settings,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -55,6 +56,7 @@ export const AdminLayout: React.FC = () => {
     { label: 'Dynamic Categories', path: '/admin/categories', icon: Tags },
     { label: 'Dynamic Pages', path: '/admin/pages', icon: FileCode },
     { label: 'Media Library', path: '/admin/media', icon: Image },
+    { label: 'Website Settings', path: '/admin/settings', icon: Settings },
   ];
 
   return (

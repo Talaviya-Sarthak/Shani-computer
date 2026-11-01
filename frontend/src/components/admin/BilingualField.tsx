@@ -77,13 +77,18 @@ export const BilingualInput: React.FC<BilingualInputProps> = ({
   const { mode, cycleMode } = useGujaratiMode();
   const [loading, setLoading] = useState(false);
 
+  const latestEnRef = React.useRef('');
   const handleEnChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
+    latestEnRef.current = val;
     onChangeEn(val);
     if (mode === 'off' || !val.trim()) return;
     setLoading(true);
     const fn = mode === 'shruti' ? transliterate : translate;
-    fn(val, (gu) => { onChangeGu(gu); setLoading(false); });
+    fn(val, (gu) => {
+      if (latestEnRef.current === val) { onChangeGu(gu); }
+      setLoading(false);
+    });
   };
 
   return (
@@ -121,13 +126,18 @@ export const BilingualTextarea: React.FC<BilingualTextareaProps> = ({
   const { mode, cycleMode } = useGujaratiMode();
   const [loading, setLoading] = useState(false);
 
+  const latestEnRef = React.useRef('');
   const handleEnChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const val = e.target.value;
+    latestEnRef.current = val;
     onChangeEn(val);
     if (mode === 'off' || !val.trim()) return;
     setLoading(true);
     const fn = mode === 'shruti' ? transliterate : translate;
-    fn(val, (gu) => { onChangeGu(gu); setLoading(false); });
+    fn(val, (gu) => {
+      if (latestEnRef.current === val) { onChangeGu(gu); }
+      setLoading(false);
+    });
   };
 
   return (

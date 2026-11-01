@@ -15,6 +15,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
 import { GovernmentJob, PrivateJob, Category } from '../../types';
 import { Badge } from '../../components/common/Badge';
+import { Spinner } from '../../components/common/Spinner';
 import { Pagination } from '../../components/common/Pagination';
 
 export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
@@ -176,7 +177,7 @@ export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
 
       {/* Jobs Listing */}
       {loading ? (
-        <div className="text-center py-12 text-slate-500">{t('common.search')}...</div>
+        <Spinner />
       ) : activeTab === 'govt' ? (
         govtJobs.length === 0 ? (
           <div className="bg-white rounded-2xl p-12 text-center border border-slate-200 text-slate-500">

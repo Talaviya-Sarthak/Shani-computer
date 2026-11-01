@@ -14,6 +14,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { api } from '../../services/api';
+import { Spinner } from '../../components/common/Spinner';
 
 export const AdminOverviewPage: React.FC = () => {
   const [metrics, setMetrics] = useState<any>(null);
@@ -40,7 +41,7 @@ export const AdminOverviewPage: React.FC = () => {
   }, []);
 
   if (loading) {
-    return <div className="text-center py-12 text-slate-500">Loading dashboard metrics...</div>;
+    return <Spinner fullPage />;
   }
 
   const statCards = [

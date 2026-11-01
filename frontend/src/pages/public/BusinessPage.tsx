@@ -90,21 +90,19 @@ export const BusinessPage: React.FC<{ initialTab?: 'services' | 'products' }> = 
         <div className="flex space-x-3 pt-4 border-t border-white/10">
           <button
             onClick={() => setActiveTab('services')}
-            className={`px-6 py-2.5 rounded-xl font-bold text-sm transition-all ${
-              activeTab === 'services'
+            className={`px-6 py-2.5 rounded-xl font-bold text-sm transition-all ${activeTab === 'services'
                 ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30'
                 : 'bg-white/10 text-white hover:bg-white/20'
-            }`}
+              }`}
           >
             {language === 'gu' ? 'કમ્પ્યુટર સર્વિસિસ' : 'Repair & IT Services'}
           </button>
           <button
             onClick={() => setActiveTab('products')}
-            className={`px-6 py-2.5 rounded-xl font-bold text-sm transition-all ${
-              activeTab === 'products'
+            className={`px-6 py-2.5 rounded-xl font-bold text-sm transition-all ${activeTab === 'products'
                 ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30'
                 : 'bg-white/10 text-white hover:bg-white/20'
-            }`}
+              }`}
           >
             {language === 'gu' ? 'પ્રોડક્ટ્સ કેટલોગ' : 'Product Catalogue'}
           </button>
@@ -210,4 +208,3 @@ export const BusinessPage: React.FC<{ initialTab?: 'services' | 'products' }> = 
     </div>
   );
 };
-

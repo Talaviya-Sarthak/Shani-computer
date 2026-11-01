@@ -40,6 +40,7 @@ import { AdminEnquiriesPage } from './pages/admin/AdminEnquiriesPage';
 import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage';
 import { AdminPagesPage } from './pages/admin/AdminPagesPage';
 import { AdminMediaPage } from './pages/admin/AdminMediaPage';
+import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
 
 // Public Layout wrapper with Navbar and Footer
 const PublicLayout: React.FC = () => {
@@ -114,6 +115,7 @@ export const App: React.FC = () => {
               <Route path="categories" element={<AdminCategoriesPage />} />
               <Route path="pages" element={<AdminPagesPage />} />
               <Route path="media" element={<AdminMediaPage />} />
+              <Route path="settings" element={<AdminSettingsPage />} />
             </Route>
 
             {/* 404 Fallback */}

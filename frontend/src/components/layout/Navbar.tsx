@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Menu,
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useAuth } from '../../contexts/AuthContext';
+import { api } from '../../services/api';
 
 export const Navbar: React.FC = () => {
   const { language, toggleLanguage, t } = useLanguage();
@@ -26,6 +27,13 @@ export const Navbar: React.FC = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [banner, setBanner] = useState<{ active: boolean; textEn: string; textGu: string; link: string; bgColor: string } | null>(null);
+
+  useEffect(() => {
+    api.get('/settings/announcement_banner')
+      .then((res) => { if (res.data.success && res.data.data?.active) setBanner(res.data.data); })
+      .catch(() => {});
+  }, []);
 
   const toggleDropdown = (name: string) => {
     setActiveDropdown(activeDropdown === name ? null : name);
@@ -36,8 +44,24 @@ export const Navbar: React.FC = () => {
     setActiveDropdown(null);
   };
 
+  const bannerBg: Record<string, string> = {
+    blue: 'bg-blue-600', amber: 'bg-amber-500', emerald: 'bg-emerald-600', rose: 'bg-rose-600',
+  };
+
   return (
     <header className="sticky top-0 z-50 bg-white shadow-sm border-b border-slate-100">
+      {/* Announcement Banner */}
+      {banner?.active && (
+        <div className={`${bannerBg[banner.bgColor] ?? 'bg-blue-600'} text-white text-xs font-semibold text-center py-2 px-4`}>
+          {banner.link ? (
+            <Link to={banner.link} className="hover:underline">
+              {language === 'gu' ? banner.textGu || banner.textEn : banner.textEn}
+            </Link>
+          ) : (
+            <span>{language === 'gu' ? banner.textGu || banner.textEn : banner.textEn}</span>
+          )}
+        </div>
+      )}
       {/* Top Banner Bar */}
       <div className="bg-slate-900 text-slate-200 text-xs py-1.5 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
@@ -52,7 +76,7 @@ export const Navbar: React.FC = () => {
 
           <div className="flex items-center space-x-4">
             <a
-              href="https://wa.me/919537694791?text=Hello%20Shani%20Computer"
+              href="https://wa.me/9537694791?text=Hello%20Shani%20Computer"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center space-x-1 text-emerald-400 hover:text-emerald-300 transition-colors"
@@ -142,9 +166,8 @@ export const Navbar: React.FC = () => {
             <li>
               <Link
                 to="/"
-                className={`block py-3 px-3 hover:text-blue-600 rounded transition-colors ${
-                  location.pathname === '/' ? 'text-blue-600 font-bold border-b-2 border-blue-600' : ''
-                }`}
+                className={`block py-3 px-3 hover:text-blue-600 rounded transition-colors ${location.pathname === '/' ? 'text-blue-600 font-bold border-b-2 border-blue-600' : ''
+                  }`}
               >
                 {t('nav.home')}
               </Link>
@@ -276,9 +299,8 @@ export const Navbar: React.FC = () => {
             <li>
               <Link
                 to="/articles"
-                className={`block py-3 px-3 hover:text-blue-600 rounded transition-colors ${
-                  location.pathname.startsWith('/articles') ? 'text-blue-600 font-bold border-b-2 border-blue-600' : ''
-                }`}
+                className={`block py-3 px-3 hover:text-blue-600 rounded transition-colors ${location.pathname.startsWith('/articles') ? 'text-blue-600 font-bold border-b-2 border-blue-600' : ''
+                  }`}
               >
                 {t('nav.information')}
               </Link>
@@ -314,9 +336,8 @@ export const Navbar: React.FC = () => {
             <li>
               <Link
                 to="/about"
-                className={`block py-3 px-3 hover:text-blue-600 rounded transition-colors ${
-                  location.pathname === '/about' ? 'text-blue-600 font-bold border-b-2 border-blue-600' : ''
-                }`}
+                className={`block py-3 px-3 hover:text-blue-600 rounded transition-colors ${location.pathname === '/about' ? 'text-blue-600 font-bold border-b-2 border-blue-600' : ''
+                  }`}
               >
                 {t('nav.about')}
               </Link>
@@ -326,9 +347,8 @@ export const Navbar: React.FC = () => {
             <li>
               <Link
                 to="/contact"
-                className={`block py-3 px-3 hover:text-blue-600 rounded transition-colors ${
-                  location.pathname === '/contact' ? 'text-blue-600 font-bold border-b-2 border-blue-600' : ''
-                }`}
+                className={`block py-3 px-3 hover:text-blue-600 rounded transition-colors ${location.pathname === '/contact' ? 'text-blue-600 font-bold border-b-2 border-blue-600' : ''
+                  }`}
               >
                 {t('nav.contact')}
               </Link>

@@ -320,6 +320,30 @@ export interface ContactEnquiry {
   createdAt: string;
 }
 
+export interface WebsiteSetting {
+  business_profile: {
+    businessName: string;
+    businessNameGu: string;
+    taglineEn: string;
+    taglineGu: string;
+    phone: string;
+    whatsapp: string;
+    email: string;
+    addressEn: string;
+    addressGu: string;
+    googleMapsUrl: string;
+    businessHoursEn: string;
+    businessHoursGu: string;
+  };
+  announcement_banner?: {
+    active: boolean;
+    textEn: string;
+    textGu: string;
+    link: string;
+    bgColor: 'blue' | 'amber' | 'emerald' | 'rose';
+  };
+}
+
 export interface DynamicPage {
   id: string;
   titleEn: string;

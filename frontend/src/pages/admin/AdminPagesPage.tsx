@@ -131,6 +131,15 @@ export const AdminPagesPage: React.FC = () => {
                       {new Date(p.createdAt).toLocaleDateString('en-GB')}
                     </td>
                     <td className="py-3.5 px-4 text-right space-x-2">
+                      <a
+                        href={`/p/${p.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 inline-flex"
+                        title="View live page"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
                       <button
                         onClick={() => openEditModal(p)}
                         className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50"

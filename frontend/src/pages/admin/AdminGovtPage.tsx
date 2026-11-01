@@ -3,6 +3,7 @@ import { Plus, Edit, Trash2, X, Landmark, CheckCircle } from 'lucide-react';
 import { api } from '../../services/api';
 import { GovernmentService, GovernmentScheme } from '../../types';
 import { Badge } from '../../components/common/Badge';
+import { Spinner } from '../../components/common/Spinner';
 import { BilingualInput, BilingualTextarea } from '../../components/admin/BilingualField';
 
 export const AdminGovtPage: React.FC = () => {
@@ -175,7 +176,7 @@ export const AdminGovtPage: React.FC = () => {
 
       {/* Table */}
       <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
+        {loading ? <Spinner /> : <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-700">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
               <tr>
@@ -220,7 +221,7 @@ export const AdminGovtPage: React.FC = () => {
               ))}
             </tbody>
           </table>
-        </div>
+        </div>}
       </div>
 
       {/* Modal */}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Monitor,
@@ -9,12 +9,28 @@ import {
   Clock,
   ShieldAlert,
   Globe,
-  ExternalLink,
 } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { api } from '../../services/api';
+import { DynamicPage } from '../../types';
 
 export const Footer: React.FC = () => {
   const { language, toggleLanguage, t } = useLanguage();
+  const [pages, setPages] = useState<DynamicPage[]>([]);
+  const [contact, setContact] = useState<any>(null);
+
+  useEffect(() => {
+    api.get('/pages').then((r) => { if (r.data.success) setPages(r.data.data.filter((p: DynamicPage) => p.isPublished)); }).catch(() => {});
+    api.get('/settings/business_profile').then((r) => { if (r.data.success) setContact(r.data.data); }).catch(() => {});
+  }, []);
+
+  const phone = contact?.phone ?? '+91 95376 94791';
+  const whatsapp = contact?.whatsapp ?? '919537694791';
+  const email = contact?.email ?? 'info@shanicomputer.com';
+  const addressEn = contact?.addressEn ?? 'Shop No. 4, Shani Complex, Near Bus Station, Gujarat, India';
+  const addressGu = contact?.addressGu ?? 'દુકાન નં. ૪, શનિ કોમ્પ્લેક્સ, બસ સ્ટેશન પાસે, ગુજરાત, ભારત';
+  const hoursEn = contact?.businessHoursEn ?? 'Mon - Sat: 9:00 AM - 8:30 PM';
+  const hoursGu = contact?.businessHoursGu ?? 'સોમ - શનિ: ૯:૦૦ AM - ૮:૩૦ PM';
 
   return (
     <footer className="bg-slate-900 text-slate-300 pt-14 pb-8 border-t border-slate-800">
@@ -39,7 +55,7 @@ export const Footer: React.FC = () => {
 
             <div className="pt-2">
               <a
-                href="https://wa.me/919537694791?text=Hello%20Shani%20Computer"
+                href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}?text=Hello%20Shani%20Computer`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-lg shadow-emerald-900/40 transition-colors"
@@ -95,6 +111,24 @@ export const Footer: React.FC = () => {
           </div>
 
 
+          {/* Col 3: Dynamic Pages */}
+          {pages.length > 0 && (
+            <div>
+              <h4 className="text-white font-bold text-base mb-4 border-l-4 border-purple-500 pl-2.5">
+                {language === 'gu' ? 'માહિતી પૃષ્ઠો' : 'Info Pages'}
+              </h4>
+              <ul className="space-y-2 text-sm">
+                {pages.map((p) => (
+                  <li key={p.id}>
+                    <Link to={`/p/${p.slug}`} className="hover:text-blue-400 transition-colors">
+                      {language === 'gu' ? p.titleGu : p.titleEn}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {/* Col 4: Contact & Hours */}
           <div className="space-y-3">
             <h4 className="text-white font-bold text-base mb-4 border-l-4 border-amber-500 pl-2.5">
@@ -102,27 +136,19 @@ export const Footer: React.FC = () => {
             </h4>
             <div className="flex items-start space-x-2.5 text-sm text-slate-400">
               <MapPin className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-              <span>
-                {language === 'gu'
-                  ? 'દુકાન નં. ૪, શનિ કોમ્પ્લેક્સ, બસ સ્ટેન્ડ પાસે, ગુજરાત, ભારત'
-                  : 'Shop No. 4, Shani Complex, Near Bus Station, Gujarat, India'}
-              </span>
+              <span>{language === 'gu' ? addressGu : addressEn}</span>
             </div>
             <div className="flex items-center space-x-2.5 text-sm text-slate-400">
               <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>+91 95376 94791</span>
+              <span>{phone}</span>
             </div>
             <div className="flex items-center space-x-2.5 text-sm text-slate-400">
               <Mail className="w-4 h-4 text-blue-400 shrink-0" />
-              <span>info@shanicomputer.com</span>
+              <span>{email}</span>
             </div>
             <div className="flex items-start space-x-2.5 text-sm text-slate-400">
               <Clock className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
-              <span>
-                {language === 'gu'
-                  ? 'સોમ - શનિ: ૯:૦૦ AM - ૮:૩૦ PM'
-                  : 'Mon - Sat: 9:00 AM - 8:30 PM'}
-              </span>
+              <span>{language === 'gu' ? hoursGu : hoursEn}</span>
             </div>
           </div>
         </div>
