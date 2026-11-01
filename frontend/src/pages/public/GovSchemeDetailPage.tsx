@@ -12,6 +12,7 @@ import {
 import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
 import { GovernmentScheme } from '../../types';
+import { Spinner } from '../../components/common/Spinner';
 
 export const GovSchemeDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -41,7 +42,7 @@ export const GovSchemeDetailPage: React.FC = () => {
   }, [slug]);
 
   if (loading) {
-    return <div className="max-w-4xl mx-auto px-4 py-16 text-center text-slate-500">{t('common.search')}...</div>;
+    return <Spinner fullPage />;
   }
 
   if (!scheme) {

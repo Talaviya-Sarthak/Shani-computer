@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
+import { Spinner } from '../../components/common/Spinner';
 
 export const SearchPage: React.FC = () => {
   const { language, t, getField } = useLanguage();
@@ -105,7 +106,7 @@ export const SearchPage: React.FC = () => {
       </div>
 
       {loading && (
-        <div className="text-center py-12 text-slate-500">{t('common.search')}...</div>
+        <Spinner />
       )}
 
       {!loading && query && (

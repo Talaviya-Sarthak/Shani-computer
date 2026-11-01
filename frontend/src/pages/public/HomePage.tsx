@@ -31,6 +31,7 @@ import {
   Property,
 } from '../../types';
 import { Badge } from '../../components/common/Badge';
+import { Spinner } from '../../components/common/Spinner';
 
 export const HomePage: React.FC = () => {
   const { language, t, getField } = useLanguage();
@@ -83,9 +84,7 @@ export const HomePage: React.FC = () => {
     fetchHomeData();
   }, []);
 
-  return (
-    <div className="space-y-16 pb-16">
-      {/* 1. Hero Section */}
+  if (loading) return <Spinner fullPage />;
       <section className="relative bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-900 text-white py-16 sm:py-24 px-4 sm:px-6 overflow-hidden">
         {/* Background Decorative patterns */}
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#3b82f6_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>

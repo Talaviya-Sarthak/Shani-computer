@@ -4,6 +4,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
 import { IpoRecord } from '../../types';
 import { Badge } from '../../components/common/Badge';
+import { Spinner } from '../../components/common/Spinner';
 
 export const IpoPage: React.FC = () => {
   const { language, t, getField } = useLanguage();
@@ -87,7 +88,7 @@ export const IpoPage: React.FC = () => {
 
       {/* Grid */}
       {loading ? (
-        <div className="text-center py-12 text-slate-500">{t('common.search')}...</div>
+        <Spinner />
       ) : ipos.length === 0 ? (
         <div className="bg-white rounded-2xl p-12 text-center border border-slate-200 text-slate-500">
           {t('common.no_records')}

@@ -19,6 +19,7 @@ import { api } from '../../services/api';
 import { GovernmentJob } from '../../types';
 import { Badge } from '../../components/common/Badge';
 import { FallbackNotice } from '../../components/common/FallbackNotice';
+import { Spinner } from '../../components/common/Spinner';
 
 export const JobDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -48,11 +49,7 @@ export const JobDetailPage: React.FC = () => {
   }, [slug]);
 
   if (loading) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center text-slate-500">
-        {t('common.search')}...
-      </div>
-    );
+    return <Spinner fullPage />;
   }
 
   if (!job) {

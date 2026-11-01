@@ -19,6 +19,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
 import { BusinessService, Product } from '../../types';
 import { Badge } from '../../components/common/Badge';
+import { Spinner } from '../../components/common/Spinner';
 
 export const BusinessPage: React.FC<{ initialTab?: 'services' | 'products' }> = ({
   initialTab = 'services',
@@ -29,6 +30,24 @@ export const BusinessPage: React.FC<{ initialTab?: 'services' | 'products' }> = 
   const [services, setServices] = useState<BusinessService[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [contactInfo, setContactInfo] = useState({
+    phone: '+91 95376 94791',
+    businessHoursEn: '9:00 AM - 8:30 PM (Mon-Sat)',
+    addressEn: 'Shop No. 4, Shani Complex, Gujarat',
+  });
+
+  useEffect(() => {
+    api.get('/settings/business_profile').then((res) => {
+      if (res.data.success && res.data.data?.value) {
+        const v = res.data.data.value;
+        setContactInfo({
+          phone: v.phone || contactInfo.phone,
+          businessHoursEn: v.businessHoursEn || contactInfo.businessHoursEn,
+          addressEn: v.addressEn || contactInfo.addressEn,
+        });
+      }
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -73,15 +92,15 @@ export const BusinessPage: React.FC<{ initialTab?: 'services' | 'products' }> = 
           <div className="bg-white/10 backdrop-blur-md p-5 rounded-2xl border border-white/20 text-xs space-y-2.5 max-w-xs w-full">
             <div className="flex items-center space-x-2 text-emerald-400 font-bold">
               <Phone className="w-4 h-4" />
-              <span>+91 95376 94791</span>
+              <span>{contactInfo.phone}</span>
             </div>
             <div className="flex items-center space-x-2 text-slate-300">
               <Clock className="w-4 h-4 text-purple-400" />
-              <span>9:00 AM - 8:30 PM (Mon-Sat)</span>
+              <span>{contactInfo.businessHoursEn}</span>
             </div>
             <div className="flex items-start space-x-2 text-slate-300">
               <MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-              <span>Shop No. 4, Shani Complex, Gujarat</span>
+              <span>{contactInfo.addressEn}</span>
             </div>
           </div>
         </div>
@@ -111,7 +130,7 @@ export const BusinessPage: React.FC<{ initialTab?: 'services' | 'products' }> = 
 
       {/* Services List */}
       {loading ? (
-        <div className="text-center py-12 text-slate-500">{t('common.search')}...</div>
+        <Spinner />
       ) : activeTab === 'services' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {services.map((svc) => (

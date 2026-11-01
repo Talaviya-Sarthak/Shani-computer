@@ -5,6 +5,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
 import { Article } from '../../types';
 import { FallbackNotice } from '../../components/common/FallbackNotice';
+import { Spinner } from '../../components/common/Spinner';
 
 export const ArticleDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -34,7 +35,7 @@ export const ArticleDetailPage: React.FC = () => {
   }, [slug]);
 
   if (loading) {
-    return <div className="max-w-4xl mx-auto px-4 py-16 text-center text-slate-500">{t('common.search')}...</div>;
+    return <Spinner fullPage />;
   }
 
   if (!article) {
