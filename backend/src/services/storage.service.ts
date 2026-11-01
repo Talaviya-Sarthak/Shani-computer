@@ -53,7 +53,7 @@ export class StorageService {
             'Content-Type': file.mimetype,
             'x-upsert': 'true',
           },
-          body: file.buffer,
+          body: new Uint8Array(file.buffer),
         });
 
         if (!response.ok) {
