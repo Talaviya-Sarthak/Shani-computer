@@ -16,8 +16,8 @@ export const createIpoSchema = z.object({
   listingDate: z.string().optional().nullable(),
   listingExchange: z.string().optional().default('BSE, NSE'),
   subscriptionInfo: z.string().optional(),
-  overviewEn: z.string().min(10, 'English overview is required'),
-  overviewGu: z.string().min(10, 'Gujarati overview is required'),
+  overviewEn: z.string().min(1, 'English overview is required'),
+  overviewGu: z.string().min(1, 'Gujarati overview is required'),
   officialLink: z.string().optional(),
   sourceName: z.string().optional().default('NSE / BSE Official Filings'),
 });

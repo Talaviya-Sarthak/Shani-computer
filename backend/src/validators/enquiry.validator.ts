@@ -13,7 +13,7 @@ export const createEnquirySchema = z.object({
     'GENERAL',
   ]).default('GENERAL'),
   subject: z.string().min(3, 'Subject is required'),
-  message: z.string().min(10, 'Message must be at least 10 characters'),
+  message: z.string().min(1, 'Message is required'),
 });
 
 export const updateEnquiryStatusSchema = z.object({

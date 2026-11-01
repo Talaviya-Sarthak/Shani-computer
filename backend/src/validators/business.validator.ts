@@ -4,10 +4,10 @@ export const createBusinessServiceSchema = z.object({
   titleEn: z.string().min(2, 'English title is required'),
   titleGu: z.string().min(2, 'Gujarati title is required'),
   slug: z.string().optional(),
-  shortDescEn: z.string().min(5),
-  shortDescGu: z.string().min(5),
-  descriptionEn: z.string().min(10),
-  descriptionGu: z.string().min(10),
+  shortDescEn: z.string().min(1),
+  shortDescGu: z.string().min(1),
+  descriptionEn: z.string().min(1),
+  descriptionGu: z.string().min(1),
   icon: z.string().optional(),
   imageUrl: z.string().optional(),
   featuresJson: z.string().optional(), // JSON array of features
@@ -26,8 +26,8 @@ export const createProductSchema = z.object({
   originalPrice: z.number().optional().nullable(),
   shortDescEn: z.string().optional(),
   shortDescGu: z.string().optional(),
-  descriptionEn: z.string().min(10),
-  descriptionGu: z.string().min(10),
+  descriptionEn: z.string().min(1),
+  descriptionGu: z.string().min(1),
   specificationsJson: z.string().optional(), // key-value specs
   imagesJson: z.string().optional(), // array of image URLs
   availability: z.enum(['IN_STOCK', 'OUT_OF_STOCK', 'ON_DEMAND']).default('IN_STOCK'),
