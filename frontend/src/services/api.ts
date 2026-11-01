@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 export const api = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL ? `${import.meta.env.VITE_API_BASE_URL}/api` : '/api',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -21,7 +21,7 @@ api.interceptors.response.use(
     ) {
       originalRequest._retry = true;
       try {
-        await axios.post('/api/auth/refresh', {}, { withCredentials: true });
+        await api.post('/auth/refresh', {}, { withCredentials: true });
         return api(originalRequest);
       } catch (refreshError) {
         // Refresh token expired or revoked
