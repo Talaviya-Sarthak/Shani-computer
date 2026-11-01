@@ -13,6 +13,7 @@ import pageRoutes from './page.routes';
 import mediaRoutes from './media.routes';
 import dashboardRoutes from './dashboard.routes';
 import searchRoutes from './search.routes';
+import settingsRoutes from './settings.routes';
 
 const router = Router();
 
@@ -30,6 +31,7 @@ router.use('/pages', pageRoutes);
 router.use('/media', mediaRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/search', searchRoutes);
+router.use('/settings', settingsRoutes);
 
 export default router;
 
