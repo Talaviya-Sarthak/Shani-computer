@@ -18,7 +18,7 @@ export function useGujaratiTranslate() {
       } catch {
         // silently fail
       }
-    }, 600);
+    }, 1000);
   }, []);
 
   return { translate };

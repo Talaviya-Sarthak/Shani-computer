@@ -33,7 +33,7 @@ export function useGujaratiTranslit() {
         } catch {
           // silently fail — admin can type manually
         }
-      }, 600);
+      }, 1000);
     },
     []
   );
