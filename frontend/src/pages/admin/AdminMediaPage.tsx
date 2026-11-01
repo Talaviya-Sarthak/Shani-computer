@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Upload, Trash2, File, Image as ImageIcon, Copy, Check } from 'lucide-react';
 import { api } from '../../services/api';
+import { Spinner } from '../../components/common/Spinner';
 
 export const AdminMediaPage: React.FC = () => {
   const [files, setFiles] = useState<any[]>([]);
@@ -91,7 +92,7 @@ export const AdminMediaPage: React.FC = () => {
 
       {/* Grid of Files */}
       {loading ? (
-        <div className="text-center py-12 text-slate-500">Loading files...</div>
+        <Spinner />
       ) : files.length === 0 ? (
         <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 text-slate-500">
           No files uploaded yet. Click Upload File above to add media.

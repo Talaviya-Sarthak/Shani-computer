@@ -3,6 +3,7 @@ import { Plus, Edit, Trash2, X, FileCode, ExternalLink } from 'lucide-react';
 import { api } from '../../services/api';
 import { DynamicPage } from '../../types';
 import { BilingualInput, BilingualTextarea } from '../../components/admin/BilingualField';
+import { Spinner } from '../../components/common/Spinner';
 
 export const AdminPagesPage: React.FC = () => {
   const [pages, setPages] = useState<DynamicPage[]>([]);
@@ -102,7 +103,7 @@ export const AdminPagesPage: React.FC = () => {
       </div>
 
       <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
+        {loading ? <Spinner /> : <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-700">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
               <tr>
@@ -158,7 +159,7 @@ export const AdminPagesPage: React.FC = () => {
               )}
             </tbody>
           </table>
-        </div>
+        </div>}
       </div>
 
       {showModal && (

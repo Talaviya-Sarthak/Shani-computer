@@ -3,6 +3,7 @@ import { Plus, Edit, Trash2, X, Monitor, Laptop } from 'lucide-react';
 import { api } from '../../services/api';
 import { BusinessService, Product } from '../../types';
 import { Badge } from '../../components/common/Badge';
+import { Spinner } from '../../components/common/Spinner';
 import { BilingualInput, BilingualTextarea } from '../../components/admin/BilingualField';
 
 export const AdminBusinessPage: React.FC = () => {
@@ -151,7 +152,7 @@ export const AdminBusinessPage: React.FC = () => {
 
       {/* Table */}
       <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-        {tab === 'services' ? (
+        {loading ? <Spinner /> : tab === 'services' ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-700">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
@@ -218,7 +219,7 @@ export const AdminBusinessPage: React.FC = () => {
               </tbody>
             </table>
           </div>
-        )}
+        ) : null}
       </div>
 
       {/* Modal */}
