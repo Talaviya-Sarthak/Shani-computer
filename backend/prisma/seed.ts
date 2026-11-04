@@ -7,26 +7,28 @@ async function main() {
   console.log('🌱 Starting Shani Computer Database Seed...');
 
   // 1. Create Default Super Admin
-  const adminEmail = 'admin@shanicomputer.com';
-  const existingAdmin = await prisma.admin.findUnique({ where: { email: adminEmail } });
+  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@shanicomputer.com').toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || 'AdminPassword@2026!';
+  const salt = await bcrypt.genSalt(12);
+  const passwordHash = await bcrypt.hash(adminPassword, salt);
 
-  if (!existingAdmin) {
-    const salt = await bcrypt.genSalt(12);
-    const passwordHash = await bcrypt.hash('AdminPassword@2026!', salt);
-
-    const admin = await prisma.admin.create({
-      data: {
-        email: adminEmail,
-        passwordHash,
-        fullName: 'Shani Computer Administrator',
-        role: 'SUPER_ADMIN',
-        isActive: true,
-      },
-    });
-    console.log(`✅ Super Admin created: ${admin.email}`);
-  } else {
-    console.log(`ℹ️ Super Admin already exists: ${existingAdmin.email}`);
-  }
+  const admin = await prisma.admin.upsert({
+    where: { email: adminEmail },
+    update: {
+      passwordHash,
+      fullName: process.env.ADMIN_FULL_NAME || 'Shani Computer Administrator',
+      role: 'SUPER_ADMIN',
+      isActive: true,
+    },
+    create: {
+      email: adminEmail,
+      passwordHash,
+      fullName: process.env.ADMIN_FULL_NAME || 'Shani Computer Administrator',
+      role: 'SUPER_ADMIN',
+      isActive: true,
+    },
+  });
+  console.log(`✅ Super Admin ready: ${admin.email}`);
 
   // 2. Default Website Settings
   const settings = [
@@ -366,4 +368,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-

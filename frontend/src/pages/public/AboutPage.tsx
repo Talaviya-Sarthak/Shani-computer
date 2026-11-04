@@ -1,30 +1,35 @@
 import React from 'react';
-import { Monitor, CheckCircle, Shield, Award, Users, HeartHandshake } from 'lucide-react';
+import { CheckCircle, Shield, Award, Users } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { TeamSection } from '../../components/public/TeamSection';
 
 export const AboutPage: React.FC = () => {
   const { language, t } = useLanguage();
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12 sm:space-y-16">
       {/* Header */}
-      <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 rounded-3xl p-8 sm:p-12 text-white shadow-xl text-center space-y-4">
-        <span className="text-blue-400 text-xs font-bold uppercase tracking-wider">
+      <header className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 rounded-3xl px-6 py-12 sm:px-12 sm:py-16 text-white shadow-xl text-center">
+        <div className="absolute -top-24 -right-20 h-56 w-56 rounded-full bg-blue-500/20 blur-3xl" />
+        <div className="absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl" />
+        <div className="relative space-y-5">
+        <span className="inline-flex rounded-full border border-blue-400/30 bg-blue-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-blue-300">
           {language === 'gu' ? 'અમારા વિશે જાણો' : 'About Shani Computer'}
         </span>
-        <h1 className="text-3xl sm:text-5xl font-black">
+        <h1 className="mx-auto max-w-4xl text-3xl font-black leading-tight sm:text-5xl">
           {language === 'gu' ? 'શનિ કમ્પ્યુટર વિઝન અને મિશન' : "Gujarat's Trusted Digital Portal"}
         </h1>
-        <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+        <p className="mx-auto max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
           {language === 'gu'
             ? 'ગુજરાતના દરેક નાગરિક, વિદ્યાર્થી અને નોકરી વાંચ્છુ સુધી સચોટ સરકારી માહિતી અને વિશ્વસનીય કમ્પ્યુટર સેવાઓ પહોંચાડવાનો અમારો સંકલ્પ છે.'
             : 'Empowering the people of Gujarat with transparent recruitment updates, citizen schemes, CCC learning tools, and dependable IT solutions.'}
         </p>
-      </div>
+        </div>
+      </header>
 
       {/* Main Content Sections */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-4">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="flex h-full flex-col space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center font-bold">
             <Shield className="w-6 h-6" />
           </div>
@@ -38,7 +43,7 @@ export const AboutPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm space-y-4">
+        <div className="flex h-full flex-col space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center font-bold">
             <Award className="w-6 h-6" />
           </div>
@@ -53,8 +58,29 @@ export const AboutPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Team Section */}
+      <section className="space-y-7">
+        <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+          <div className="mb-2 flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-blue-600">
+          <Users className="w-4 h-4" />
+          <span>{language === 'gu' ? 'અમારી ટીમ' : 'Our Team'}</span>
+          </div>
+          <h2 className="text-2xl font-black text-slate-900 sm:text-3xl">
+          {language === 'gu' ? 'શનિ કમ્પ્યુટર ટીમ' : 'Meet the Team'}
+          </h2>
+          </div>
+          <p className="max-w-md text-sm leading-6 text-slate-500">
+            {language === 'gu'
+              ? 'અમારા અનુભવી અને સમર્પિત લોકો તમને વિશ્વસનીય સેવા આપવા માટે સાથે મળીને કામ કરે છે.'
+              : 'A dedicated team working together to provide reliable digital guidance and computer services.'}
+          </p>
+        </div>
+        <TeamSection />
+      </section>
+
       {/* Transparency Note */}
-      <div className="bg-blue-50 rounded-3xl p-8 border border-blue-200 text-slate-800 space-y-3">
+      <div className="space-y-3 rounded-3xl border border-blue-200 bg-blue-50 p-6 text-slate-800 sm:p-8">
         <h3 className="text-lg font-bold text-blue-900 flex items-center space-x-2">
           <CheckCircle className="w-5 h-5 text-blue-600" />
           <span>{language === 'gu' ? 'પારદર્શિતા અને ચોક્કસતા' : 'Accuracy & Verification'}</span>
@@ -68,4 +94,3 @@ export const AboutPage: React.FC = () => {
     </div>
   );
 };
-

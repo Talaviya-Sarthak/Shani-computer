@@ -4,24 +4,58 @@
 -- ============================================================
 
 -- ENUMS
-CREATE TYPE "Role" AS ENUM ('SUPER_ADMIN', 'ADMIN', 'EDITOR');
-CREATE TYPE "CategoryType" AS ENUM ('GOVT_JOB','PRIVATE_JOB','CAREER_UPDATE','GOVT_SERVICE','GOVT_SCHEME','EDUCATION','BUSINESS_SERVICE','PRODUCT','ARTICLE','PROPERTY');
-CREATE TYPE "CareerUpdateType" AS ENUM ('RESULT','ADMIT_CARD','ANSWER_KEY','EXAM_SCHEDULE');
-CREATE TYPE "EducationSubCategory" AS ENUM ('CCC','COMPUTER_LEARNING','COMPETITIVE_EXAM','GENERAL');
-CREATE TYPE "LanguageAvailability" AS ENUM ('GUJARATI','ENGLISH','BOTH');
-CREATE TYPE "ProductAvailability" AS ENUM ('IN_STOCK','OUT_OF_STOCK','ON_DEMAND');
-CREATE TYPE "IpoType" AS ENUM ('MAINBOARD','SME');
-CREATE TYPE "IpoStatus" AS ENUM ('UPCOMING','OPEN','CLOSED','LISTED');
-CREATE TYPE "PropertyListingType" AS ENUM ('FOR_SALE','FOR_RENT','FOR_LEASE');
-CREATE TYPE "PropertyCategory" AS ENUM ('RESIDENTIAL','COMMERCIAL','APARTMENT','INDEPENDENT_HOUSE','PLOT','SHOP','OFFICE','AGRICULTURAL');
-CREATE TYPE "PropertyStatus" AS ENUM ('PENDING','APPROVED','REJECTED');
-CREATE TYPE "EnquiryCategory" AS ENUM ('COMPUTER_SERVICES','PRODUCTS','GOVT_SERVICES','JOBS','PROPERTY','GENERAL');
-CREATE TYPE "EnquiryStatus" AS ENUM ('PENDING','CONTACTED','RESOLVED','SPAM');
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'Role') THEN
+    CREATE TYPE "Role" AS ENUM ('SUPER_ADMIN', 'ADMIN', 'EDITOR');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'CategoryType') THEN
+    CREATE TYPE "CategoryType" AS ENUM ('GOVT_JOB','PRIVATE_JOB','CAREER_UPDATE','GOVT_SERVICE','GOVT_SCHEME','EDUCATION','BUSINESS_SERVICE','PRODUCT','ARTICLE','PROPERTY');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'CareerUpdateType') THEN
+    CREATE TYPE "CareerUpdateType" AS ENUM ('RESULT','ADMIT_CARD','ANSWER_KEY','EXAM_SCHEDULE');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'EducationSubCategory') THEN
+    CREATE TYPE "EducationSubCategory" AS ENUM ('CCC','COMPUTER_LEARNING','COMPETITIVE_EXAM','GENERAL');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'LanguageAvailability') THEN
+    CREATE TYPE "LanguageAvailability" AS ENUM ('GUJARATI','ENGLISH','BOTH');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'ProductAvailability') THEN
+    CREATE TYPE "ProductAvailability" AS ENUM ('IN_STOCK','OUT_OF_STOCK','ON_DEMAND');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'IpoType') THEN
+    CREATE TYPE "IpoType" AS ENUM ('MAINBOARD','SME');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'IpoStatus') THEN
+    CREATE TYPE "IpoStatus" AS ENUM ('UPCOMING','OPEN','CLOSED','LISTED');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'PropertyListingType') THEN
+    CREATE TYPE "PropertyListingType" AS ENUM ('FOR_SALE','FOR_RENT','FOR_LEASE');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'PropertyCategory') THEN
+    CREATE TYPE "PropertyCategory" AS ENUM ('RESIDENTIAL','COMMERCIAL','APARTMENT','INDEPENDENT_HOUSE','PLOT','SHOP','OFFICE','AGRICULTURAL');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'PropertyStatus') THEN
+    CREATE TYPE "PropertyStatus" AS ENUM ('PENDING','APPROVED','REJECTED');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'EnquiryCategory') THEN
+    CREATE TYPE "EnquiryCategory" AS ENUM ('COMPUTER_SERVICES','PRODUCTS','GOVT_SERVICES','JOBS','PROPERTY','GENERAL');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'EnquiryStatus') THEN
+    CREATE TYPE "EnquiryStatus" AS ENUM ('PENDING','CONTACTED','RESOLVED','SPAM');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'ShopStatus') THEN
+    CREATE TYPE "ShopStatus" AS ENUM ('OPEN','CLOSED','TEMPORARILY_CLOSED','HOLIDAY');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'SocialPlatform') THEN
+    CREATE TYPE "SocialPlatform" AS ENUM ('FACEBOOK','INSTAGRAM','YOUTUBE','WHATSAPP','TELEGRAM','LINKEDIN','X','OTHER');
+  END IF;
+END $$;
 
 -- ============================================================
 -- 1. Auth & Admin
 -- ============================================================
-CREATE TABLE admins (
+CREATE TABLE IF NOT EXISTS admins (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   email         TEXT NOT NULL UNIQUE,
   "passwordHash" TEXT NOT NULL,
@@ -33,7 +67,7 @@ CREATE TABLE admins (
   "updatedAt"   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE admin_refresh_tokens (
+CREATE TABLE IF NOT EXISTS admin_refresh_tokens (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "adminId"   UUID NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
   "tokenHash" TEXT NOT NULL UNIQUE,
@@ -41,9 +75,9 @@ CREATE TABLE admin_refresh_tokens (
   revoked     BOOLEAN NOT NULL DEFAULT FALSE,
   "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON admin_refresh_tokens ("adminId");
+CREATE INDEX IF NOT EXISTS admin_refresh_tokens_admin_id_idx ON admin_refresh_tokens ("adminId");
 
-CREATE TABLE admin_activity_logs (
+CREATE TABLE IF NOT EXISTS admin_activity_logs (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "adminId"    UUID NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
   action       TEXT NOT NULL,
@@ -53,13 +87,13 @@ CREATE TABLE admin_activity_logs (
   "ipAddress"  TEXT,
   "createdAt"  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON admin_activity_logs ("adminId");
-CREATE INDEX ON admin_activity_logs ("entityType");
+CREATE INDEX IF NOT EXISTS admin_activity_logs_admin_id_idx ON admin_activity_logs ("adminId");
+CREATE INDEX IF NOT EXISTS admin_activity_logs_entity_type_idx ON admin_activity_logs ("entityType");
 
 -- ============================================================
 -- 2. CMS & Dynamic Categories
 -- ============================================================
-CREATE TABLE categories (
+CREATE TABLE IF NOT EXISTS categories (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   type            "CategoryType" NOT NULL,
   "nameEn"        TEXT NOT NULL,
@@ -74,9 +108,9 @@ CREATE TABLE categories (
   "updatedAt"     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE (type, slug)
 );
-CREATE INDEX ON categories (type);
+CREATE INDEX IF NOT EXISTS categories_type_idx ON categories (type);
 
-CREATE TABLE dynamic_pages (
+CREATE TABLE IF NOT EXISTS dynamic_pages (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "titleEn"         TEXT NOT NULL,
   "titleGu"         TEXT NOT NULL,
@@ -90,7 +124,7 @@ CREATE TABLE dynamic_pages (
   "updatedAt"       TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE website_settings (
+CREATE TABLE IF NOT EXISTS website_settings (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   key         TEXT NOT NULL UNIQUE,
   "valueJson" TEXT NOT NULL,
@@ -98,7 +132,7 @@ CREATE TABLE website_settings (
   "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE media_files (
+CREATE TABLE IF NOT EXISTS media_files (
   id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   filename       TEXT NOT NULL,
   "originalName" TEXT NOT NULL,
@@ -110,12 +144,12 @@ CREATE TABLE media_files (
   "uploadedBy"   TEXT,
   "createdAt"    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON media_files ("bucketName");
+CREATE INDEX IF NOT EXISTS media_files_bucket_name_idx ON media_files ("bucketName");
 
 -- ============================================================
 -- 3. Jobs & Career
 -- ============================================================
-CREATE TABLE government_jobs (
+CREATE TABLE IF NOT EXISTS government_jobs (
   id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "titleEn"            TEXT NOT NULL,
   "titleGu"            TEXT NOT NULL,
@@ -149,10 +183,10 @@ CREATE TABLE government_jobs (
   "createdAt"          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   "updatedAt"          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON government_jobs ("isActive", "isFeatured");
-CREATE INDEX ON government_jobs ("endDate");
+CREATE INDEX IF NOT EXISTS government_jobs_active_featured_idx ON government_jobs ("isActive", "isFeatured");
+CREATE INDEX IF NOT EXISTS government_jobs_end_date_idx ON government_jobs ("endDate");
 
-CREATE TABLE private_jobs (
+CREATE TABLE IF NOT EXISTS private_jobs (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "titleEn"       TEXT NOT NULL,
   "titleGu"       TEXT NOT NULL,
@@ -176,9 +210,9 @@ CREATE TABLE private_jobs (
   "createdAt"     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   "updatedAt"     TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON private_jobs ("isActive", "isFeatured");
+CREATE INDEX IF NOT EXISTS private_jobs_active_featured_idx ON private_jobs ("isActive", "isFeatured");
 
-CREATE TABLE career_updates (
+CREATE TABLE IF NOT EXISTS career_updates (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "titleEn"     TEXT NOT NULL,
   "titleGu"     TEXT NOT NULL,
@@ -194,12 +228,12 @@ CREATE TABLE career_updates (
   "createdAt"   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   "updatedAt"   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON career_updates (type, "isActive");
+CREATE INDEX IF NOT EXISTS career_updates_type_active_idx ON career_updates (type, "isActive");
 
 -- ============================================================
 -- 4. Government Services & Schemes
 -- ============================================================
-CREATE TABLE government_services (
+CREATE TABLE IF NOT EXISTS government_services (
   id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "titleEn"          TEXT NOT NULL,
   "titleGu"          TEXT NOT NULL,
@@ -224,9 +258,9 @@ CREATE TABLE government_services (
   "createdAt"        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   "updatedAt"        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON government_services ("isActive", "isFeatured");
+CREATE INDEX IF NOT EXISTS government_services_active_featured_idx ON government_services ("isActive", "isFeatured");
 
-CREATE TABLE government_schemes (
+CREATE TABLE IF NOT EXISTS government_schemes (
   id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "titleEn"          TEXT NOT NULL,
   "titleGu"          TEXT NOT NULL,
@@ -251,12 +285,12 @@ CREATE TABLE government_schemes (
   "createdAt"        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   "updatedAt"        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON government_schemes ("isActive", "isFeatured");
+CREATE INDEX IF NOT EXISTS government_schemes_active_featured_idx ON government_schemes ("isActive", "isFeatured");
 
 -- ============================================================
 -- 5. Education & Student Resources
 -- ============================================================
-CREATE TABLE educational_resources (
+CREATE TABLE IF NOT EXISTS educational_resources (
   id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "titleEn"             TEXT NOT NULL,
   "titleGu"             TEXT NOT NULL,
@@ -275,9 +309,9 @@ CREATE TABLE educational_resources (
   "createdAt"           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   "updatedAt"           TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON educational_resources (subcategory, "isActive");
+CREATE INDEX IF NOT EXISTS educational_resources_subcategory_active_idx ON educational_resources (subcategory, "isActive");
 
-CREATE TABLE universities (
+CREATE TABLE IF NOT EXISTS universities (
   id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "nameEn"       TEXT NOT NULL,
   "nameGu"       TEXT NOT NULL,
@@ -295,9 +329,9 @@ CREATE TABLE universities (
   "createdAt"    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   "updatedAt"    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON universities ("isActive");
+CREATE INDEX IF NOT EXISTS universities_active_idx ON universities ("isActive");
 
-CREATE TABLE newspapers (
+CREATE TABLE IF NOT EXISTS newspapers (
   id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "nameEn"       TEXT NOT NULL,
   "nameGu"       TEXT NOT NULL,
@@ -312,12 +346,12 @@ CREATE TABLE newspapers (
   "createdAt"    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   "updatedAt"    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON newspapers ("isActive");
+CREATE INDEX IF NOT EXISTS newspapers_active_idx ON newspapers ("isActive");
 
 -- ============================================================
 -- 6. Business Services & Products
 -- ============================================================
-CREATE TABLE business_services (
+CREATE TABLE IF NOT EXISTS business_services (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "titleEn"       TEXT NOT NULL,
   "titleGu"       TEXT NOT NULL,
@@ -334,9 +368,9 @@ CREATE TABLE business_services (
   "createdAt"     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   "updatedAt"     TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON business_services ("isActive");
+CREATE INDEX IF NOT EXISTS business_services_active_idx ON business_services ("isActive");
 
-CREATE TABLE products (
+CREATE TABLE IF NOT EXISTS products (
   id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "nameEn"             TEXT NOT NULL,
   "nameGu"             TEXT NOT NULL,
@@ -356,12 +390,12 @@ CREATE TABLE products (
   "createdAt"          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   "updatedAt"          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON products ("isActive", "isFeatured");
+CREATE INDEX IF NOT EXISTS products_active_featured_idx ON products ("isActive", "isFeatured");
 
 -- ============================================================
 -- 7. Articles / Inspire Stories
 -- ============================================================
-CREATE TABLE articles (
+CREATE TABLE IF NOT EXISTS articles (
   id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "titleEn"      TEXT NOT NULL,
   "titleGu"      TEXT NOT NULL,
@@ -381,12 +415,12 @@ CREATE TABLE articles (
   "createdAt"    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   "updatedAt"    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON articles ("isPublished", "isFeatured");
+CREATE INDEX IF NOT EXISTS articles_published_featured_idx ON articles ("isPublished", "isFeatured");
 
 -- ============================================================
 -- 8. IPO Records
 -- ============================================================
-CREATE TABLE ipo_records (
+CREATE TABLE IF NOT EXISTS ipo_records (
   id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "companyName"      TEXT NOT NULL,
   symbol             TEXT,
@@ -410,12 +444,12 @@ CREATE TABLE ipo_records (
   "createdAt"        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   "updatedAt"        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON ipo_records (status);
+CREATE INDEX IF NOT EXISTS ipo_records_status_idx ON ipo_records (status);
 
 -- ============================================================
 -- 9. Property Listings
 -- ============================================================
-CREATE TABLE properties (
+CREATE TABLE IF NOT EXISTS properties (
   id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   "titleEn"      TEXT NOT NULL,
   "titleGu"      TEXT NOT NULL,
@@ -440,13 +474,13 @@ CREATE TABLE properties (
   "createdAt"    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   "updatedAt"    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON properties (status, city);
-CREATE INDEX ON properties ("isFeatured");
+CREATE INDEX IF NOT EXISTS properties_status_city_idx ON properties (status, city);
+CREATE INDEX IF NOT EXISTS properties_featured_idx ON properties ("isFeatured");
 
 -- ============================================================
 -- 10. Contact & Enquiries
 -- ============================================================
-CREATE TABLE contact_enquiries (
+CREATE TABLE IF NOT EXISTS contact_enquiries (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name         TEXT NOT NULL,
   email        TEXT,
@@ -459,4 +493,145 @@ CREATE TABLE contact_enquiries (
   "createdAt"  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   "updatedAt"  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX ON contact_enquiries (status, category);
+CREATE INDEX IF NOT EXISTS contact_enquiries_status_category_idx ON contact_enquiries (status, category);
+
+-- ============================================================
+-- 11. Shop Status & Working Hours
+-- ============================================================
+CREATE TABLE IF NOT EXISTS shop_status_config (
+  id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  "manualStatus"     "ShopStatus" DEFAULT 'OPEN',
+  "isManualOverride" BOOLEAN NOT NULL DEFAULT FALSE,
+  "announcementEn"   TEXT,
+  "announcementGu"   TEXT,
+  "createdAt"        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "updatedAt"        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS working_hours (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  "dayOfWeek" INT NOT NULL UNIQUE,
+  "isOpen"    BOOLEAN NOT NULL DEFAULT TRUE,
+  "openTime"  TEXT,
+  "closeTime" TEXT,
+  "breakStart" TEXT,
+  "breakEnd"  TEXT,
+  "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS holidays (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  date          TIMESTAMPTZ NOT NULL,
+  "nameEn"      TEXT NOT NULL,
+  "nameGu"      TEXT NOT NULL,
+  "isRecurring" BOOLEAN NOT NULL DEFAULT FALSE,
+  "createdAt"   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ============================================================
+-- 12. Google Reviews, Social Pages & Team
+-- ============================================================
+CREATE TABLE IF NOT EXISTS google_review_config (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  "businessNameEn" TEXT NOT NULL DEFAULT 'Shani Computer',
+  "businessNameGu" TEXT NOT NULL DEFAULT 'શનિ કમ્પ્યુટર',
+  "businessUrl"   TEXT,
+  "mapsUrl"       TEXT,
+  "reviewUrl"     TEXT,
+  "headingEn"     TEXT NOT NULL DEFAULT 'Customer Reviews',
+  "headingGu"     TEXT NOT NULL DEFAULT 'ગ્રાહક સમીક્ષાઓ',
+  "promoMessageEn" TEXT,
+  "promoMessageGu" TEXT,
+  "isEnabled"     BOOLEAN NOT NULL DEFAULT TRUE,
+  "displayOrder"  INT NOT NULL DEFAULT 10,
+  "createdAt"     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "updatedAt"     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS social_pages (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  platform        "SocialPlatform" NOT NULL,
+  "nameEn"        TEXT NOT NULL,
+  "nameGu"        TEXT NOT NULL,
+  url             TEXT NOT NULL,
+  icon            TEXT,
+  "descriptionEn" TEXT,
+  "descriptionGu" TEXT,
+  "sortOrder"     INT NOT NULL DEFAULT 0,
+  "isEnabled"     BOOLEAN NOT NULL DEFAULT TRUE,
+  "openInNewTab"  BOOLEAN NOT NULL DEFAULT TRUE,
+  "createdAt"     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "updatedAt"     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS social_pages_sort_order_idx ON social_pages ("sortOrder");
+
+CREATE TABLE IF NOT EXISTS team_members (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  "nameEn"    TEXT NOT NULL,
+  "nameGu"    TEXT NOT NULL,
+  "positionEn" TEXT NOT NULL,
+  "positionGu" TEXT NOT NULL,
+  "bioEn"     TEXT,
+  "bioGu"     TEXT,
+  "imageUrl"  TEXT,
+  phone       TEXT,
+  email       TEXT,
+  "sortOrder" INT NOT NULL DEFAULT 0,
+  "isActive"  BOOLEAN NOT NULL DEFAULT TRUE,
+  "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS team_members_active_sort_order_idx ON team_members ("isActive", "sortOrder");
+
+-- ============================================================
+-- 13. Scholarships & Homepage Slides
+-- ============================================================
+CREATE TABLE IF NOT EXISTS scholarships (
+  id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  "titleEn"      TEXT NOT NULL,
+  "titleGu"      TEXT NOT NULL,
+  slug           TEXT NOT NULL UNIQUE,
+  "providerEn"   TEXT NOT NULL,
+  "providerGu"   TEXT NOT NULL,
+  "descriptionEn" TEXT NOT NULL,
+  "descriptionGu" TEXT NOT NULL,
+  "eligibilityEn" TEXT,
+  "eligibilityGu" TEXT,
+  "benefitsEn"   TEXT,
+  "benefitsGu"   TEXT,
+  "documentsEn"  TEXT,
+  "documentsGu"  TEXT,
+  "processEn"    TEXT,
+  "processGu"    TEXT,
+  "amountEn"     TEXT,
+  "amountGu"     TEXT,
+  "deadlineDate" TIMESTAMPTZ,
+  "applyUrl"    TEXT,
+  "officialUrl" TEXT,
+  "imageUrl"    TEXT,
+  "isFeatured"  BOOLEAN NOT NULL DEFAULT FALSE,
+  "isActive"    BOOLEAN NOT NULL DEFAULT TRUE,
+  "createdAt"   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "updatedAt"   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS scholarships_active_featured_idx ON scholarships ("isActive", "isFeatured");
+
+CREATE TABLE IF NOT EXISTS home_slides (
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  "titleEn"    TEXT,
+  "titleGu"    TEXT,
+  "subtitleEn" TEXT,
+  "subtitleGu" TEXT,
+  "imageUrl"   TEXT NOT NULL,
+  "linkUrl"    TEXT,
+  "linkTextEn" TEXT,
+  "linkTextGu" TEXT,
+  "sortOrder"  INT NOT NULL DEFAULT 0,
+  "isActive"   BOOLEAN NOT NULL DEFAULT TRUE,
+  "startDate"  TIMESTAMPTZ,
+  "endDate"    TIMESTAMPTZ,
+  "createdAt"  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "updatedAt"  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS home_slides_active_sort_order_idx ON home_slides ("isActive", "sortOrder");

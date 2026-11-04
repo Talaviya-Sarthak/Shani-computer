@@ -16,6 +16,7 @@ import {
   Building,
   UserCheck,
   Search,
+  Download,
 } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -146,6 +147,13 @@ export const Navbar: React.FC = () => {
           >
             <Search className="w-4 h-4 text-slate-400" />
             <span>{t('common.search')}</span>
+          </Link>
+          <Link
+            to="/install"
+            className="hidden items-center space-x-2 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100 lg:flex"
+          >
+            <Download className="h-4 w-4" />
+            <span>{language === 'gu' ? 'એપ ઇન્સ્ટોલ' : 'Install App'}</span>
           </Link>
 
           <button
@@ -494,4 +502,3 @@ export const Navbar: React.FC = () => {
     </header>
   );
 };
-

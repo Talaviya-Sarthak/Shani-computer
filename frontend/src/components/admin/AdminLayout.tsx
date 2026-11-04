@@ -17,6 +17,9 @@ import {
   ExternalLink,
   Shield,
   Settings,
+  Clock,
+  Star,
+  Users,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -45,7 +48,8 @@ export const AdminLayout: React.FC = () => {
 
   const navItems = [
     { label: 'Overview', path: '/admin/overview', icon: LayoutDashboard },
-    { label: 'Jobs & Careers', path: '/admin/jobs', icon: Briefcase },
+    { label: 'Government Jobs', path: '/admin/jobs', icon: Briefcase },
+    { label: 'Private Jobs', path: '/admin/private-jobs', icon: Briefcase },
     { label: 'Services & Schemes', path: '/admin/government', icon: Landmark },
     { label: 'Education Resources', path: '/admin/education', icon: GraduationCap },
     { label: 'Computer Business', path: '/admin/business', icon: Monitor },
@@ -56,6 +60,12 @@ export const AdminLayout: React.FC = () => {
     { label: 'Dynamic Categories', path: '/admin/categories', icon: Tags },
     { label: 'Dynamic Pages', path: '/admin/pages', icon: FileCode },
     { label: 'Media Library', path: '/admin/media', icon: Image },
+    { label: 'Shop Status', path: '/admin/shop-status', icon: Clock },
+    { label: 'Google Reviews', path: '/admin/google-reviews', icon: Star },
+    { label: 'Social Pages', path: '/admin/social-pages', icon: ExternalLink },
+    { label: 'Team Members', path: '/admin/team', icon: Users },
+    { label: 'Scholarships', path: '/admin/scholarships', icon: GraduationCap },
+    { label: 'Homepage Slides', path: '/admin/home-slides', icon: Image },
     { label: 'Website Settings', path: '/admin/settings', icon: Settings },
   ];
 
@@ -148,4 +158,3 @@ export const AdminLayout: React.FC = () => {
     </div>
   );
 };
-

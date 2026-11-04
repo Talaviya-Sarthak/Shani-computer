@@ -14,6 +14,7 @@ import mediaRoutes from './media.routes';
 import dashboardRoutes from './dashboard.routes';
 import searchRoutes from './search.routes';
 import settingsRoutes from './settings.routes';
+import websiteRoutes from './website.routes';
 
 const router = Router();
 
@@ -32,6 +33,7 @@ router.use('/media', mediaRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/search', searchRoutes);
 router.use('/settings', settingsRoutes);
+router.use('/website', websiteRoutes);
 
 export default router;
 

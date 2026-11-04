@@ -9,10 +9,13 @@ import {
   Clock,
   ShieldAlert,
   Globe,
+  ExternalLink,
+  Download,
 } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
 import { DynamicPage } from '../../types';
+import { SocialLinks } from '../public/SocialLinks';
 
 export const Footer: React.FC = () => {
   const { language, toggleLanguage, t } = useLanguage();
@@ -107,6 +110,12 @@ export const Footer: React.FC = () => {
                   {t('nav.property')}
                 </Link>
               </li>
+              <li>
+                <Link to="/install" className="inline-flex items-center gap-1 text-blue-400 hover:text-blue-300 transition-colors">
+                  <Download className="h-3.5 w-3.5" />
+                  {language === 'gu' ? 'એપ ઇન્સ્ટોલ કરો' : 'Install App'}
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -150,6 +159,12 @@ export const Footer: React.FC = () => {
               <Clock className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
               <span>{language === 'gu' ? hoursGu : hoursEn}</span>
             </div>
+
+            {/* Social Links */}
+            <div className="pt-2">
+              <h5 className="text-white font-bold text-xs mb-2">{language === 'gu' ? 'સોશિયલ' : 'Follow Us'}</h5>
+              <SocialLinks />
+            </div>
           </div>
         </div>
 
@@ -188,4 +203,3 @@ export const Footer: React.FC = () => {
     </footer>
   );
 };
-

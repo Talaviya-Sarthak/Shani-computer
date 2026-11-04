@@ -219,7 +219,7 @@ export const AdminBusinessPage: React.FC = () => {
               </tbody>
             </table>
           </div>
-        ) : null}
+        )}
       </div>
 
       {/* Modal */}
@@ -334,4 +334,3 @@ export const AdminBusinessPage: React.FC = () => {
     </div>
   );
 };
-

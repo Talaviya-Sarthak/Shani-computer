@@ -106,6 +106,24 @@ enum EnquiryStatus {
   SPAM
 }
 
+enum ShopStatus {
+  OPEN
+  CLOSED
+  TEMPORARILY_CLOSED
+  HOLIDAY
+}
+
+enum SocialPlatform {
+  FACEBOOK
+  INSTAGRAM
+  YOUTUBE
+  WHATSAPP
+  TELEGRAM
+  LINKEDIN
+  X
+  OTHER
+}
+
 // -------------------------------------------------------------
 // 1. Authentication & Admin Models
 // -------------------------------------------------------------
@@ -612,5 +630,169 @@ model ContactEnquiry {
 
   @@index([status, category])
   @@map("contact_enquiries")
+}
+
+// -------------------------------------------------------------
+// 11. Shop Status & Working Hours
+// -------------------------------------------------------------
+model ShopStatusConfig {
+  id                    String     @id @default(uuid())
+  manualStatus          ShopStatus? @default(OPEN)
+  isManualOverride      Boolean    @default(false)
+  announcementEn        String?
+  announcementGu        String?
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+
+  @@map("shop_status_config")
+}
+
+model WorkingHours {
+  id          String   @id @default(uuid())
+  dayOfWeek   Int      // 0=Sunday, 1=Monday, ..., 6=Saturday
+  isOpen      Boolean  @default(true)
+  openTime    String?  // "09:00"
+  closeTime   String?  // "20:00"
+  breakStart  String?  // "13:00"
+  breakEnd    String?  // "14:00"
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([dayOfWeek])
+  @@map("working_hours")
+}
+
+model Holiday {
+  id          String    @id @default(uuid())
+  date        DateTime
+  nameEn      String
+  nameGu      String
+  isRecurring Boolean   @default(false) // yearly recurring
+  createdAt   DateTime  @default(now())
+
+  @@map("holidays")
+}
+
+// -------------------------------------------------------------
+// 12. Google Reviews Config
+// -------------------------------------------------------------
+model GoogleReviewConfig {
+  id              String   @id @default(uuid())
+  businessNameEn  String   @default("Shani Computer")
+  businessNameGu  String   @default("શનિ કમ્પ્યુટર")
+  businessUrl     String?
+  mapsUrl         String?
+  reviewUrl       String?
+  headingEn       String   @default("Customer Reviews")
+  headingGu       String   @default("ગ્રાહક સમીક્ષાઓ")
+  promoMessageEn  String?
+  promoMessageGu  String?
+  isEnabled       Boolean  @default(true)
+  displayOrder    Int      @default(10)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("google_review_config")
+}
+
+// -------------------------------------------------------------
+// 13. Social Pages
+// -------------------------------------------------------------
+model SocialPage {
+  id          String        @id @default(uuid())
+  platform    SocialPlatform
+  nameEn      String
+  nameGu      String
+  url         String
+  icon        String?       // icon name or URL
+  descriptionEn String?
+  descriptionGu String?
+  sortOrder   Int           @default(0)
+  isEnabled   Boolean       @default(true)
+  openInNewTab Boolean      @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@map("social_pages")
+}
+
+// -------------------------------------------------------------
+// 14. Team Members
+// -------------------------------------------------------------
+model TeamMember {
+  id          String   @id @default(uuid())
+  nameEn      String
+  nameGu      String
+  positionEn  String
+  positionGu  String
+  bioEn       String?
+  bioGu       String?
+  imageUrl    String?
+  phone       String?
+  email       String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("team_members")
+}
+
+// -------------------------------------------------------------
+// 15. Scholarships
+// -------------------------------------------------------------
+model Scholarship {
+  id              String    @id @default(uuid())
+  titleEn         String
+  titleGu         String
+  slug            String    @unique
+  providerEn      String
+  providerGu      String
+  descriptionEn   String
+  descriptionGu   String
+  eligibilityEn   String?
+  eligibilityGu   String?
+  benefitsEn      String?
+  benefitsGu      String?
+  documentsEn     String?
+  documentsGu     String?
+  processEn       String?
+  processGu       String?
+  amountEn        String?
+  amountGu        String?
+  deadlineDate    DateTime?
+  applyUrl        String?
+  officialUrl     String?
+  imageUrl        String?
+  isFeatured      Boolean   @default(false)
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([isActive, isFeatured])
+  @@map("scholarships")
+}
+
+// -------------------------------------------------------------
+// 16. Homepage Slides
+// -------------------------------------------------------------
+model HomeSlide {
+  id          String   @id @default(uuid())
+  titleEn     String?
+  titleGu     String?
+  subtitleEn  String?
+  subtitleGu  String?
+  imageUrl    String
+  linkUrl     String?
+  linkTextEn  String?
+  linkTextGu  String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("home_slides")
 }
 

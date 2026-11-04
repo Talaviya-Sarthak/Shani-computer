@@ -24,12 +24,15 @@ import { ContactPage } from './pages/public/ContactPage';
 import { AboutPage } from './pages/public/AboutPage';
 import { SearchPage } from './pages/public/SearchPage';
 import { DynamicPageView } from './pages/public/DynamicPageView';
+import { InstallPage } from './pages/public/InstallPage';
+import { InstallAppPrompt } from './components/public/InstallAppPrompt';
 
 // Admin Pages
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminLayout } from './components/admin/AdminLayout';
 import { AdminOverviewPage } from './pages/admin/AdminOverviewPage';
 import { AdminJobsPage } from './pages/admin/AdminJobsPage';
+import { AdminPrivateJobsPage } from './pages/admin/AdminPrivateJobsPage';
 import { AdminGovtPage } from './pages/admin/AdminGovtPage';
 import { AdminEducationPage } from './pages/admin/AdminEducationPage';
 import { AdminBusinessPage } from './pages/admin/AdminBusinessPage';
@@ -41,6 +44,12 @@ import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage';
 import { AdminPagesPage } from './pages/admin/AdminPagesPage';
 import { AdminMediaPage } from './pages/admin/AdminMediaPage';
 import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
+import { AdminShopStatusPage } from './pages/admin/AdminShopStatusPage';
+import { AdminGoogleReviewsPage } from './pages/admin/AdminGoogleReviewsPage';
+import { AdminSocialPagesPage } from './pages/admin/AdminSocialPagesPage';
+import { AdminTeamPage } from './pages/admin/AdminTeamPage';
+import { AdminScholarshipsPage } from './pages/admin/AdminScholarshipsPage';
+import { AdminHomeSlidesPage } from './pages/admin/AdminHomeSlidesPage';
 
 // Public Layout wrapper with Navbar and Footer
 const PublicLayout: React.FC = () => {
@@ -50,6 +59,7 @@ const PublicLayout: React.FC = () => {
       <main className="flex-1">
         <Outlet />
       </main>
+      <InstallAppPrompt />
       <Footer />
     </div>
   );
@@ -94,6 +104,7 @@ export const App: React.FC = () => {
               <Route path="/about" element={<AboutPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/search" element={<SearchPage />} />
+              <Route path="/install" element={<InstallPage />} />
               <Route path="/p/:slug" element={<DynamicPageView />} />
             </Route>
 
@@ -105,6 +116,7 @@ export const App: React.FC = () => {
               <Route index element={<Navigate to="/admin/overview" replace />} />
               <Route path="overview" element={<AdminOverviewPage />} />
               <Route path="jobs" element={<AdminJobsPage />} />
+              <Route path="private-jobs" element={<AdminPrivateJobsPage />} />
               <Route path="government" element={<AdminGovtPage />} />
               <Route path="education" element={<AdminEducationPage />} />
               <Route path="business" element={<AdminBusinessPage />} />
@@ -116,6 +128,12 @@ export const App: React.FC = () => {
               <Route path="pages" element={<AdminPagesPage />} />
               <Route path="media" element={<AdminMediaPage />} />
               <Route path="settings" element={<AdminSettingsPage />} />
+              <Route path="shop-status" element={<AdminShopStatusPage />} />
+              <Route path="google-reviews" element={<AdminGoogleReviewsPage />} />
+              <Route path="social-pages" element={<AdminSocialPagesPage />} />
+              <Route path="team" element={<AdminTeamPage />} />
+              <Route path="scholarships" element={<AdminScholarshipsPage />} />
+              <Route path="home-slides" element={<AdminHomeSlidesPage />} />
             </Route>
 
             {/* 404 Fallback */}
@@ -126,4 +144,3 @@ export const App: React.FC = () => {
     </LanguageProvider>
   );
 };
-

@@ -18,6 +18,7 @@ import {
   Clock,
   Sparkles,
   ShieldCheck,
+  Users,
 } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
@@ -32,6 +33,11 @@ import {
 } from '../../types';
 import { Badge } from '../../components/common/Badge';
 import { Spinner } from '../../components/common/Spinner';
+import { HomeSlideshow } from '../../components/public/HomeSlideshow';
+import { ShopStatus } from '../../components/public/ShopStatus';
+import { GoogleReviews } from '../../components/public/GoogleReviews';
+import { ScholarshipSection } from '../../components/public/ScholarshipSection';
+import { TeamSection } from '../../components/public/TeamSection';
 
 export const HomePage: React.FC = () => {
   const { language, t, getField } = useLanguage();
@@ -85,7 +91,14 @@ export const HomePage: React.FC = () => {
   }, []);
 
   if (loading) return <Spinner fullPage />;
-      <section className="relative bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-900 text-white py-16 sm:py-24 px-4 sm:px-6 overflow-hidden">
+  return (
+    <div className="space-y-12 pb-12 sm:space-y-16">
+      {/* Homepage Slideshow */}
+      <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6">
+        <HomeSlideshow />
+      </section>
+
+      <section className="relative overflow-hidden bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-900 px-4 py-16 text-white sm:px-6 sm:py-24">
         {/* Background Decorative patterns */}
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#3b82f6_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
 
@@ -141,9 +154,25 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
+      {/* Shop Status Widget */}
+      <section className="relative z-20 mx-auto -mt-20 max-w-7xl px-4 sm:px-6">
+        <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
+          <div className="h-full"><ShopStatus /></div>
+          <div className="h-full"><GoogleReviews /></div>
+          <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 className="font-bold text-slate-900 mb-2">Contact Shani Computer</h3>
+            <p className="text-sm text-slate-600 mb-3">Professional computer repair and IT services</p>
+            <a href="https://wa.me/919537694791" target="_blank" rel="noopener noreferrer"
+              className="mt-auto inline-flex w-fit items-center space-x-2 rounded-lg bg-green-500 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-green-600">
+              <MessageCircle className="w-4 h-4" /><span>WhatsApp Us</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* 2. Quick Access Categories */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 -mt-10 relative z-20">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+      <section className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
           {[
             {
               titleEn: 'Govt Jobs',
@@ -193,7 +222,7 @@ export const HomePage: React.FC = () => {
               <Link
                 key={idx}
                 to={cat.link}
-                className="bg-white hover:bg-slate-50 border border-slate-200/80 rounded-2xl p-4 flex flex-col items-center text-center shadow-md hover:shadow-xl transition-all group hover:-translate-y-1"
+                className="group flex min-h-32 flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white p-4 text-center shadow-sm transition-all hover:-translate-y-1 hover:bg-slate-50 hover:shadow-lg"
               >
                 <div
                   className={`w-12 h-12 rounded-xl bg-gradient-to-tr ${cat.color} flex items-center justify-center text-white mb-2.5 shadow-sm group-hover:scale-110 transition-transform`}
@@ -463,7 +492,46 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 7. Inspire Stories & Tech News */}
+      {/* 7. Featured Scholarships */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex justify-between items-end mb-8">
+          <div>
+            <div className="flex items-center space-x-2 text-amber-600 text-xs font-bold uppercase tracking-wider mb-1">
+              <GraduationCap className="w-4 h-4" />
+              <span>Scholarship Opportunities</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
+              {language === 'gu' ? 'શિષ્યવૃત્તિ' : 'Scholarships'}
+            </h2>
+          </div>
+          <Link to="/government/schemes" className="flex items-center space-x-1 text-sm font-bold text-amber-600 hover:text-amber-800 transition-colors">
+            <span>View All</span><ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+        <ScholarshipSection />
+      </section>
+
+      {/* 8. About Our Team */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex justify-between items-end mb-8">
+          <div>
+            <div className="flex items-center space-x-2 text-blue-600 text-xs font-bold uppercase tracking-wider mb-1">
+              <Users className="w-4 h-4" />
+              <span>{language === 'gu' ? 'અમારી ટીમ' : 'About Our Team'}</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
+              {language === 'gu' ? 'શનિ કમ્પ્યુટર ટીમ' : 'Meet Our Team'}
+            </h2>
+          </div>
+          <Link to="/about" className="flex items-center space-x-1 text-sm font-bold text-blue-600 hover:text-blue-800 transition-colors">
+            <span>{language === 'gu' ? 'વધુ જાણો' : 'Learn More'}</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+        <TeamSection />
+      </section>
+
+      {/* 9. Inspire Stories & Tech News */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex justify-between items-end mb-8">
           <div>
@@ -515,4 +583,3 @@ export const HomePage: React.FC = () => {
     </div>
   );
 };
-

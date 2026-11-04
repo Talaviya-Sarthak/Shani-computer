@@ -246,12 +246,15 @@ export class JobController {
   // -------------------------------------------------------------
   public static async getPrivateJobs(req: Request, res: Response): Promise<void> {
     try {
-      const { search, location, isFeatured, page = '1', limit = '10' } = req.query;
+      const { search, location, isFeatured, status, page = '1', limit = '10' } = req.query;
       const pageNum = parseInt(String(page), 10) || 1;
       const take = parseInt(String(limit), 10) || 10;
       const skip = (pageNum - 1) * take;
 
-      const where: any = { isActive: true };
+      const where: any = {};
+      if (status !== 'all') {
+        where.isActive = true;
+      }
 
       if (isFeatured === 'true') {
         where.isFeatured = true;
@@ -432,4 +435,3 @@ export class JobController {
     }
   }
 }
-
