@@ -41,6 +41,7 @@ router.delete(
 
 // Public Private Jobs
 router.get('/private', JobController.getPrivateJobs);
+router.get('/private/:slug', JobController.getPrivateJobBySlug);
 
 // Admin Private Jobs
 router.post(
@@ -88,4 +89,3 @@ router.delete(
 );
 
 export default router;
-

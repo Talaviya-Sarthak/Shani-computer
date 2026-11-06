@@ -79,6 +79,8 @@ It synthesizes public information and citizen empowerment into one unified syste
    ```bash
    cd ../frontend
    npm install
+   cp .env.example .env
+   # Set VITE_API_BASE_URL only when the backend is not available through the Vite proxy
    npm run dev
    ```
    *Frontend runs on `http://localhost:5173`.*
@@ -105,4 +107,3 @@ Generated upon running `npm run prisma:seed`:
 
 ## 📄 Documentation
 - Detailed deployment instructions for Vercel, Render, and Supabase: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
-

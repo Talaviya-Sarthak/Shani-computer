@@ -19,6 +19,7 @@ import { api } from '../../services/api';
 import { GovernmentJob } from '../../types';
 import { Badge } from '../../components/common/Badge';
 import { FallbackNotice } from '../../components/common/FallbackNotice';
+import { TranslatedHtml } from '../../components/common/TranslatedHtml';
 import { Spinner } from '../../components/common/Spinner';
 
 export const JobDetailPage: React.FC = () => {
@@ -82,6 +83,7 @@ export const JobDetailPage: React.FC = () => {
 
       {/* Main Job Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-md space-y-6">
+        {job.imageUrl && <img src={job.imageUrl} alt="" className="max-h-[28rem] w-full rounded-2xl object-cover" />}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold text-blue-800 bg-blue-100 px-3 py-1 rounded-full">
@@ -102,6 +104,7 @@ export const JobDetailPage: React.FC = () => {
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
             {getField(job, 'title')}
           </h1>
+          {job.publicationDate && <p className="text-xs text-slate-500">{new Date(job.publicationDate).toLocaleDateString('en-GB')}</p>}
 
           {job.departmentEn && (
             <p className="text-sm text-slate-600 font-medium">
@@ -218,8 +221,8 @@ export const JobDetailPage: React.FC = () => {
             <h3 className="text-lg font-bold text-slate-900">
               {language === 'gu' ? 'ભરતીની વિગતવાર માહિતી' : 'Job Description & Details'}
             </h3>
-            <div className="prose max-w-none text-slate-700 text-sm leading-relaxed whitespace-pre-line bg-slate-50/50 p-6 rounded-2xl border border-slate-100">
-              {getField(job, 'description')}
+            <div className="bg-slate-50/50 p-6 rounded-2xl border border-slate-100">
+              <TranslatedHtml html={job.detailedDescriptionGu || job.descriptionGu || job.descriptionEn || ''} />
             </div>
           </div>
 
@@ -266,4 +269,3 @@ export const JobDetailPage: React.FC = () => {
     </div>
   );
 };
-

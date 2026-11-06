@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Image as ImageIcon } from 'lucide-react';
 import { api } from '../../services/api';
 import { BilingualInput, BilingualTextarea } from '../../components/admin/BilingualField';
+import { FileUpload } from '../../components/common/FileUpload';
 
 interface TeamMember {
   id: string;
@@ -95,13 +96,15 @@ export const AdminTeamPage: React.FC = () => {
             </div>
             <BilingualTextarea labelEn="Bio" labelGu="પરિચય" valueEn={form.bioEn} valueGu={form.bioGu} onChangeEn={(v) => setForm({ ...form, bioEn: v })} onChangeGu={(v) => setForm({ ...form, bioGu: v })} rows={3} />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700">Photo URL</label>
-                <div className="flex space-x-2">
-                  <input type="url" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} placeholder="https://..." className="flex-1 px-3.5 py-2 border rounded-xl text-sm" />
-                  {form.imageUrl && <img src={form.imageUrl} alt="Preview" className="w-10 h-10 rounded-lg object-cover border" />}
-                </div>
-              </div>
+            <div>
+              <FileUpload
+                label="Member Photo (સભ્યનો ફોટો અપલોડ કરો)"
+                value={form.imageUrl}
+                onChange={(url) => setForm({ ...form, imageUrl: url })}
+                folder="team"
+                accept="image/*"
+              />
+            </div>
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-700">Phone</label>
                 <input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="+91..." className="w-full px-3.5 py-2 border rounded-xl text-sm" />

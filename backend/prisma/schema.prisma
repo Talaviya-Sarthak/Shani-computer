@@ -109,6 +109,11 @@ enum EnquiryStatus {
 enum ShopStatus {
   OPEN
   CLOSED
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
   TEMPORARILY_CLOSED
   HOLIDAY
 }
@@ -272,6 +277,11 @@ model GovernmentJob {
   applyUrl           String?
   descriptionEn      String
   descriptionGu      String
+  imageUrl           String?
+  shortDescriptionGu String?
+  detailedDescriptionGu String?
+  publicationDate    DateTime @default(now())
+  status             PublicationStatus @default(DRAFT)
   locationEn         String    @default("Gujarat")
   locationGu         String    @default("ગુજરાત")
   categoryId         String?
@@ -304,6 +314,11 @@ model PrivateJob {
   employmentType  String    @default("Full Time")
   descriptionEn   String
   descriptionGu   String
+  imageUrl        String?
+  shortDescriptionGu String?
+  detailedDescriptionGu String?
+  publicationDate DateTime @default(now())
+  status          PublicationStatus @default(DRAFT)
   applyLink       String?
   contactInfo     String?
   isFeatured      Boolean   @default(false)
@@ -377,6 +392,10 @@ model GovernmentScheme {
   categoryId       String?
   descriptionEn    String
   descriptionGu    String
+  shortDescriptionGu String?
+  detailedDescriptionGu String?
+  publicationDate DateTime @default(now())
+  status          PublicationStatus @default(DRAFT)
   eligibilityEn    String?
   eligibilityGu    String?
   benefitsEn       String?
@@ -750,6 +769,10 @@ model Scholarship {
   providerGu      String
   descriptionEn   String
   descriptionGu   String
+  shortDescriptionGu String?
+  detailedDescriptionGu String?
+  publicationDate DateTime @default(now())
+  status          PublicationStatus @default(DRAFT)
   eligibilityEn   String?
   eligibilityGu   String?
   benefitsEn      String?
@@ -794,5 +817,83 @@ model HomeSlide {
   updatedAt   DateTime @updatedAt
 
   @@map("home_slides")
+}
+
+// -------------------------------------------------------------
+// 17. Admissions
+// -------------------------------------------------------------
+model Admission {
+  id              String    @id @default(uuid())
+  title           String
+  slug            String    @unique
+  instituteName   String?
+  courses         String?
+  eligibility     String?
+  description     String    // Single Gujarati rich-text HTML
+  shortDescription String?
+  detailedDescription String?
+  publicationDate DateTime @default(now())
+  status          PublicationStatus @default(DRAFT)
+  applyUrl        String?
+  notificationUrl String?
+  startDate       DateTime?
+  endDate         DateTime?
+  imageUrl        String?
+  isFeatured      Boolean   @default(false)
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([isActive, isFeatured])
+  @@map("admissions")
+}
+
+// -------------------------------------------------------------
+// 18. Results (No rich text - only title, publishDate, status)
+// -------------------------------------------------------------
+model Result {
+  id          String   @id @default(uuid())
+  title       String
+  publishDate DateTime @default(now())
+  linkUrl     String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive])
+  @@map("results")
+}
+
+// -------------------------------------------------------------
+// 19. Call Letters (Offer Letters) (No rich text - title, publishDate, status)
+// -------------------------------------------------------------
+model CallLetter {
+  id          String   @id @default(uuid())
+  title       String
+  publishDate DateTime @default(now())
+  linkUrl     String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive])
+  @@map("call_letters")
+}
+
+// -------------------------------------------------------------
+// 20. Translation Cache
+// -------------------------------------------------------------
+model TranslationCache {
+  id         String   @id @default(uuid())
+  sourceHash String   @unique
+  sourceText String   @db.Text
+  targetText String   @db.Text
+  fromLang   String   @default("gu")
+  toLang     String   @default("en")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([sourceHash])
+  @@map("translation_cache")
 }
 

@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Star, ExternalLink } from 'lucide-react';
 import { api } from '../../services/api';
-import { BilingualInput, BilingualTextarea } from '../../components/admin/BilingualField';
+import { BilingualInput } from '../../components/admin/BilingualField';
+import { RichTextEditor } from '../../components/common/RichTextEditor';
+import { FileUpload } from '../../components/common/FileUpload';
 
 interface Scholarship {
   id: string;
@@ -21,6 +23,9 @@ interface Scholarship {
   applyUrl?: string;
   officialUrl?: string;
   imageUrl?: string;
+  shortDescriptionGu?: string;
+  publicationDate?: string;
+  status?: 'DRAFT' | 'PUBLISHED';
   isFeatured: boolean;
   isActive: boolean;
 }
@@ -37,6 +42,7 @@ export const AdminScholarshipsPage: React.FC = () => {
     benefitsEn: '', benefitsGu: '', amountEn: '', amountGu: '',
     deadlineDate: '', applyUrl: '', officialUrl: '', imageUrl: '',
     isFeatured: false, isActive: true,
+    shortDescriptionGu: '', publicationDate: '', status: 'DRAFT' as 'DRAFT' | 'PUBLISHED',
   });
 
   const fetchScholarships = async () => {
@@ -75,6 +81,9 @@ export const AdminScholarshipsPage: React.FC = () => {
       deadlineDate: s.deadlineDate ? s.deadlineDate.split('T')[0] : '',
       applyUrl: s.applyUrl || '', officialUrl: s.officialUrl || '', imageUrl: s.imageUrl || '',
       isFeatured: s.isFeatured, isActive: s.isActive,
+      shortDescriptionGu: s.shortDescriptionGu || '',
+      publicationDate: s.publicationDate ? s.publicationDate.split('T')[0] : '',
+      status: s.status || (s.isActive ? 'PUBLISHED' : 'DRAFT'),
     });
     setShowForm(true);
   };
@@ -95,6 +104,7 @@ export const AdminScholarshipsPage: React.FC = () => {
       benefitsEn: '', benefitsGu: '', amountEn: '', amountGu: '',
       deadlineDate: '', applyUrl: '', officialUrl: '', imageUrl: '',
       isFeatured: false, isActive: true,
+      shortDescriptionGu: '', publicationDate: '', status: 'DRAFT',
     });
   };
 
@@ -119,21 +129,33 @@ export const AdminScholarshipsPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <BilingualInput labelEn="Title" labelGu="શીર્ષક" valueEn={form.titleEn} valueGu={form.titleGu} onChangeEn={(v) => setForm({ ...form, titleEn: v })} onChangeGu={(v) => setForm({ ...form, titleGu: v })} required />
             <BilingualInput labelEn="Provider" labelGu="પ્રદાતા" valueEn={form.providerEn} valueGu={form.providerGu} onChangeEn={(v) => setForm({ ...form, providerEn: v })} onChangeGu={(v) => setForm({ ...form, providerGu: v })} required />
-            <BilingualTextarea labelEn="Description" labelGu="વર્ણન" valueEn={form.descriptionEn} valueGu={form.descriptionGu} onChangeEn={(v) => setForm({ ...form, descriptionEn: v })} onChangeGu={(v) => setForm({ ...form, descriptionGu: v })} required rows={3} />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <BilingualInput labelEn="Eligibility" labelGu="પાત्रત્વ" valueEn={form.eligibilityEn} valueGu={form.eligibilityGu} onChangeEn={(v) => setForm({ ...form, eligibilityEn: v })} onChangeGu={(v) => setForm({ ...form, eligibilityGu: v })} />
-              <BilingualInput labelEn="Benefits" labelGu="લાભ" valueEn={form.benefitsEn} valueGu={form.benefitsGu} onChangeEn={(v) => setForm({ ...form, benefitsEn: v })} onChangeGu={(v) => setForm({ ...form, benefitsGu: v })} />
+            {/* Single Gujarati Rich Text Description */}
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700 uppercase block">
+                Scholarship Description in Gujarati (શિષ્યવૃત્તિ વિગત - ગુજરાતીમાં) *
+              </label>
+              <p className="text-xs text-slate-500 mb-2">
+                Rich Text Editor: Bold, Italic, Lists, Headings, Links. English translation is automatically handled on the frontend.
+              </p>
+              <RichTextEditor
+                value={form.descriptionGu}
+                onChange={(html) =>
+                  setForm({ ...form, descriptionGu: html, descriptionEn: html })
+                }
+              />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <BilingualInput labelEn="Amount" labelGu="રકમ" valueEn={form.amountEn} valueGu={form.amountGu} onChangeEn={(v) => setForm({ ...form, amountEn: v })} onChangeGu={(v) => setForm({ ...form, amountGu: v })} />
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700">Deadline</label>
-                <input type="date" value={form.deadlineDate} onChange={(e) => setForm({ ...form, deadlineDate: e.target.value })} className="w-full px-3.5 py-2 border rounded-xl text-sm" />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700">Image URL</label>
-                <input type="url" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} placeholder="https://..." className="w-full px-3.5 py-2 border rounded-xl text-sm" />
-              </div>
+
+            <div className="space-y-2">
+              <FileUpload
+                label="Scholarship Banner / Image (ફોટો અપલોડ કરો)"
+                value={form.imageUrl}
+                onChange={(url) => setForm({ ...form, imageUrl: url })}
+                folder="scholarships"
+              />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <label className="text-xs font-bold text-slate-700">Short Description<textarea value={form.shortDescriptionGu} onChange={(e) => setForm({ ...form, shortDescriptionGu: e.target.value })} className="w-full px-3.5 py-2 border rounded-xl text-sm" rows={3} /></label>
+              <div className="space-y-2"><label className="text-xs font-bold text-slate-700">Publication Date<input type="date" value={form.publicationDate} onChange={(e) => setForm({ ...form, publicationDate: e.target.value })} className="w-full px-3.5 py-2 border rounded-xl text-sm" /></label><select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as 'DRAFT' | 'PUBLISHED' })} className="w-full px-3.5 py-2 border rounded-xl text-sm"><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option></select></div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">

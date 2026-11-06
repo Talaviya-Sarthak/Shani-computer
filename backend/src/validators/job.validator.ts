@@ -25,6 +25,11 @@ export const createGovtJobSchema = z.object({
   applyUrl: z.string().optional().nullable(),
   descriptionEn: z.string().min(1, 'English description is required'),
   descriptionGu: z.string().min(1, 'Gujarati description is required'),
+  imageUrl: z.string().optional().nullable(),
+  shortDescriptionGu: z.string().optional().nullable(),
+  detailedDescriptionGu: z.string().optional().nullable(),
+  publicationDate: z.string().optional().nullable(),
+  status: z.enum(['DRAFT', 'PUBLISHED']).optional(),
   locationEn: z.string().optional().default('Gujarat'),
   locationGu: z.string().optional().default('ગુજરાત'),
   categoryId: z.string().optional().nullable(),
@@ -50,6 +55,11 @@ export const createPrivateJobSchema = z.object({
   employmentType: z.string().optional().default('Full Time'),
   descriptionEn: z.string().min(10),
   descriptionGu: z.string().min(10),
+  imageUrl: z.string().optional().nullable(),
+  shortDescriptionGu: z.string().optional().nullable(),
+  detailedDescriptionGu: z.string().optional().nullable(),
+  publicationDate: z.string().optional().nullable(),
+  status: z.enum(['DRAFT', 'PUBLISHED']).optional(),
   applyLink: z.string().optional(),
   contactInfo: z.string().optional(),
   isFeatured: z.boolean().optional().default(false),
@@ -73,4 +83,3 @@ export const createCareerUpdateSchema = z.object({
 });
 
 export const updateCareerUpdateSchema = createCareerUpdateSchema.partial();
-

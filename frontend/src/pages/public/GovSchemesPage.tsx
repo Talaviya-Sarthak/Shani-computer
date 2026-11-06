@@ -80,23 +80,17 @@ export const GovSchemesPage: React.FC = () => {
             <Link
               key={scheme.id}
               to={`/government/schemes/${scheme.slug}`}
-              className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-lg transition-all group flex flex-col justify-between"
+              className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition-all group overflow-hidden"
             >
-              <div className="space-y-3">
-                <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold group-hover:scale-105 transition-transform">
-                  <CheckCircle2 className="w-6 h-6" />
-                </div>
+              {scheme.imageUrl && <img src={scheme.imageUrl} alt="" className="aspect-[16/9] w-full object-cover" />}
+              <div className="space-y-3 p-6">
                 <h2 className="text-lg font-bold text-slate-900 group-hover:text-teal-700 transition-colors">
                   {getField(scheme, 'title')}
                 </h2>
                 <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
-                  {getField(scheme, 'description')}
+                  {scheme.shortDescriptionGu || getField(scheme, 'description')}
                 </p>
-              </div>
-
-              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-teal-700">
-                <span>{language === 'gu' ? 'પાત્રતા અને લાભો જુઓ' : 'Eligibility & Benefits'}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <p className="text-xs text-slate-500">{scheme.publicationDate ? new Date(scheme.publicationDate).toLocaleDateString('en-GB') : ''}</p>
               </div>
             </Link>
           ))}
@@ -105,4 +99,3 @@ export const GovSchemesPage: React.FC = () => {
     </div>
   );
 };
-

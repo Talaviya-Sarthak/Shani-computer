@@ -48,6 +48,11 @@ export interface GovernmentJob {
   applyUrl?: string;
   descriptionEn: string;
   descriptionGu: string;
+  imageUrl?: string;
+  shortDescriptionGu?: string;
+  detailedDescriptionGu?: string;
+  publicationDate: string;
+  status: 'DRAFT' | 'PUBLISHED';
   locationEn: string;
   locationGu: string;
   categoryId?: string;
@@ -75,6 +80,11 @@ export interface PrivateJob {
   employmentType: string;
   descriptionEn: string;
   descriptionGu: string;
+  imageUrl?: string;
+  shortDescriptionGu?: string;
+  detailedDescriptionGu?: string;
+  publicationDate: string;
+  status: 'DRAFT' | 'PUBLISHED';
   applyLink?: string;
   contactInfo?: string;
   isFeatured: boolean;
@@ -132,6 +142,10 @@ export interface GovernmentScheme {
   category?: Category;
   descriptionEn: string;
   descriptionGu: string;
+  shortDescriptionGu?: string;
+  detailedDescriptionGu?: string;
+  publicationDate: string;
+  status: 'DRAFT' | 'PUBLISHED';
   eligibilityEn?: string;
   eligibilityGu?: string;
   benefitsEn?: string;
@@ -357,4 +371,3 @@ export interface DynamicPage {
   createdAt: string;
   updatedAt: string;
 }
-

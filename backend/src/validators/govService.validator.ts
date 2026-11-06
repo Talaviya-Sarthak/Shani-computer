@@ -44,9 +44,12 @@ export const createGovSchemeSchema = z.object({
   applyUrl: z.string().optional(),
   faqJson: z.string().optional(),
   imageUrl: z.string().optional(),
+  shortDescriptionGu: z.string().optional().nullable(),
+  detailedDescriptionGu: z.string().optional().nullable(),
+  publicationDate: z.string().optional().nullable(),
+  status: z.enum(['DRAFT', 'PUBLISHED']).optional(),
   isFeatured: z.boolean().optional().default(false),
   isActive: z.boolean().optional().default(true),
 });
 
 export const updateGovSchemeSchema = createGovSchemeSchema.partial();
-

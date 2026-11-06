@@ -3,6 +3,9 @@ import { prisma } from '../utils/prisma';
 import { createSlug } from '../utils/slugify';
 import { AuthenticatedRequest } from '../middleware/auth.middleware';
 
+const isUuid = (value: string): boolean =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+
 export class JobController {
   // -------------------------------------------------------------
   // Government Jobs
@@ -27,6 +30,7 @@ export class JobController {
       const where: any = {};
 
       if (status !== 'all') {
+        where.status = 'PUBLISHED';
         where.isActive = true;
       }
 
@@ -109,9 +113,7 @@ export class JobController {
     try {
       const { slug } = req.params;
       const job = await prisma.governmentJob.findFirst({
-        where: {
-          OR: [{ slug }, { id: slug }],
-        },
+        where: isUuid(slug) ? { OR: [{ slug }, { id: slug }] } : { slug },
         include: { category: true },
       });
 
@@ -153,6 +155,7 @@ export class JobController {
         data: {
           ...body,
           slug,
+          publicationDate: body.publicationDate ? new Date(body.publicationDate) : new Date(),
           startDate: body.startDate ? new Date(body.startDate) : null,
           endDate: body.endDate ? new Date(body.endDate) : null,
         },
@@ -192,6 +195,9 @@ export class JobController {
           }),
           ...(body.endDate !== undefined && {
             endDate: body.endDate ? new Date(body.endDate) : null,
+          }),
+          ...(body.publicationDate !== undefined && {
+            publicationDate: body.publicationDate ? new Date(body.publicationDate) : new Date(),
           }),
         },
       });
@@ -253,6 +259,7 @@ export class JobController {
 
       const where: any = {};
       if (status !== 'all') {
+        where.status = 'PUBLISHED';
         where.isActive = true;
       }
 
@@ -310,7 +317,11 @@ export class JobController {
       const slug = body.slug || createSlug(`${body.titleEn}-${body.companyName}`);
 
       const job = await prisma.privateJob.create({
-        data: { ...body, slug },
+        data: {
+          ...body,
+          slug,
+          publicationDate: body.publicationDate ? new Date(body.publicationDate) : new Date(),
+        },
       });
 
       res.status(201).json({ success: true, data: job });
@@ -320,12 +331,40 @@ export class JobController {
     }
   }
 
+    public static async getPrivateJobBySlug(req: Request, res: Response): Promise<void> {
+      try {
+        const { slug } = req.params;
+        const job = await prisma.privateJob.findFirst({
+          where: {
+            ...(isUuid(slug) ? { OR: [{ slug }, { id: slug }] } : { slug }),
+            status: 'PUBLISHED',
+            isActive: true,
+          },
+        });
+
+        if (!job) {
+          res.status(404).json({ success: false, message: 'Private job not found' });
+          return;
+        }
+
+        res.status(200).json({ success: true, data: job });
+      } catch (error: any) {
+        console.error('[JobController.getPrivateJobBySlug]', error);
+        res.status(500).json({ success: false, message: 'Failed to fetch private job details' });
+      }
+    }
+
   public static async updatePrivateJob(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const { id } = req.params;
       const job = await prisma.privateJob.update({
         where: { id },
-        data: req.body,
+        data: {
+          ...req.body,
+          ...(req.body.publicationDate !== undefined && {
+            publicationDate: req.body.publicationDate ? new Date(req.body.publicationDate) : new Date(),
+          }),
+        },
       });
 
       res.status(200).json({ success: true, data: job });

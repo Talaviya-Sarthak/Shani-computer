@@ -47,6 +47,9 @@ DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'ShopStatus') THEN
     CREATE TYPE "ShopStatus" AS ENUM ('OPEN','CLOSED','TEMPORARILY_CLOSED','HOLIDAY');
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'PublicationStatus') THEN
+    CREATE TYPE "PublicationStatus" AS ENUM ('DRAFT','PUBLISHED');
+  END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'SocialPlatform') THEN
     CREATE TYPE "SocialPlatform" AS ENUM ('FACEBOOK','INSTAGRAM','YOUTUBE','WHATSAPP','TELEGRAM','LINKEDIN','X','OTHER');
   END IF;
@@ -175,6 +178,11 @@ CREATE TABLE IF NOT EXISTS government_jobs (
   "applyUrl"           TEXT,
   "descriptionEn"      TEXT NOT NULL,
   "descriptionGu"      TEXT NOT NULL,
+  "imageUrl"           TEXT,
+  "shortDescriptionGu" TEXT,
+  "detailedDescriptionGu" TEXT,
+  "publicationDate"    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "status"             "PublicationStatus" NOT NULL DEFAULT 'DRAFT',
   "locationEn"         TEXT NOT NULL DEFAULT 'Gujarat',
   "locationGu"         TEXT NOT NULL DEFAULT 'ગુજરાત',
   "categoryId"         UUID REFERENCES categories(id) ON DELETE SET NULL,
@@ -203,6 +211,11 @@ CREATE TABLE IF NOT EXISTS private_jobs (
   "employmentType" TEXT NOT NULL DEFAULT 'Full Time',
   "descriptionEn" TEXT NOT NULL,
   "descriptionGu" TEXT NOT NULL,
+  "imageUrl"      TEXT,
+  "shortDescriptionGu" TEXT,
+  "detailedDescriptionGu" TEXT,
+  "publicationDate" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "status"        "PublicationStatus" NOT NULL DEFAULT 'DRAFT',
   "applyLink"     TEXT,
   "contactInfo"   TEXT,
   "isFeatured"    BOOLEAN NOT NULL DEFAULT FALSE,
@@ -268,6 +281,10 @@ CREATE TABLE IF NOT EXISTS government_schemes (
   "categoryId"       UUID REFERENCES categories(id) ON DELETE SET NULL,
   "descriptionEn"    TEXT NOT NULL,
   "descriptionGu"    TEXT NOT NULL,
+  "shortDescriptionGu" TEXT,
+  "detailedDescriptionGu" TEXT,
+  "publicationDate" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "status"          "PublicationStatus" NOT NULL DEFAULT 'DRAFT',
   "eligibilityEn"    TEXT,
   "eligibilityGu"    TEXT,
   "benefitsEn"       TEXT,
@@ -610,6 +627,10 @@ CREATE TABLE IF NOT EXISTS scholarships (
   "applyUrl"    TEXT,
   "officialUrl" TEXT,
   "imageUrl"    TEXT,
+  "shortDescriptionGu" TEXT,
+  "detailedDescriptionGu" TEXT,
+  "publicationDate" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "status"      "PublicationStatus" NOT NULL DEFAULT 'DRAFT',
   "isFeatured"  BOOLEAN NOT NULL DEFAULT FALSE,
   "isActive"    BOOLEAN NOT NULL DEFAULT TRUE,
   "createdAt"   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -635,3 +656,143 @@ CREATE TABLE IF NOT EXISTS home_slides (
   "updatedAt"  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS home_slides_active_sort_order_idx ON home_slides ("isActive", "sortOrder");
+
+-- ============================================================
+-- 14. Admissions
+-- ============================================================
+CREATE TABLE IF NOT EXISTS admissions (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title           TEXT NOT NULL,
+  slug            TEXT NOT NULL UNIQUE,
+  "instituteName" TEXT,
+  courses         TEXT,
+  eligibility     TEXT,
+  description     TEXT NOT NULL,
+  "shortDescription" TEXT,
+  "detailedDescription" TEXT,
+  "publicationDate" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "status"        "PublicationStatus" NOT NULL DEFAULT 'DRAFT',
+  "applyUrl"      TEXT,
+  "notificationUrl" TEXT,
+  "startDate"     TIMESTAMPTZ,
+  "endDate"       TIMESTAMPTZ,
+  "imageUrl"      TEXT,
+  "isFeatured"    BOOLEAN NOT NULL DEFAULT FALSE,
+  "isActive"      BOOLEAN NOT NULL DEFAULT TRUE,
+  "createdAt"     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "updatedAt"     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS admissions_active_featured_idx ON admissions ("isActive", "isFeatured");
+
+-- ============================================================
+-- 15. Results
+-- ============================================================
+CREATE TABLE IF NOT EXISTS results (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title         TEXT NOT NULL,
+  "publishDate" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "linkUrl"     TEXT,
+  "isActive"    BOOLEAN NOT NULL DEFAULT TRUE,
+  "createdAt"   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "updatedAt"   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS results_active_idx ON results ("isActive");
+
+-- ============================================================
+-- 16. Call Letters (Offer Letters)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS call_letters (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title         TEXT NOT NULL,
+  "publishDate" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "linkUrl"     TEXT,
+  "isActive"    BOOLEAN NOT NULL DEFAULT TRUE,
+  "createdAt"   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "updatedAt"   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS call_letters_active_idx ON call_letters ("isActive");
+
+-- ============================================================
+-- 17. Translation Cache
+-- ============================================================
+CREATE TABLE IF NOT EXISTS translation_cache (
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  "sourceHash" TEXT NOT NULL UNIQUE,
+  "sourceText" TEXT NOT NULL,
+  "targetText" TEXT NOT NULL,
+  "fromLang"   TEXT NOT NULL DEFAULT 'gu',
+  "toLang"     TEXT NOT NULL DEFAULT 'en',
+  "createdAt"  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "updatedAt"  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS translation_cache_hash_idx ON translation_cache ("sourceHash");
+
+-- ============================================================
+-- 18. Safe upgrades for an existing Supabase database
+-- ============================================================
+-- CREATE TABLE IF NOT EXISTS does not add columns to tables that
+-- already exist. These statements make this file safe to run on
+-- both a new database and the existing application database.
+ALTER TABLE government_jobs
+  ADD COLUMN IF NOT EXISTS "imageUrl" TEXT,
+  ADD COLUMN IF NOT EXISTS "shortDescriptionGu" TEXT,
+  ADD COLUMN IF NOT EXISTS "detailedDescriptionGu" TEXT,
+  ADD COLUMN IF NOT EXISTS "publicationDate" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  ADD COLUMN IF NOT EXISTS "status" "PublicationStatus";
+
+ALTER TABLE private_jobs
+  ADD COLUMN IF NOT EXISTS "imageUrl" TEXT,
+  ADD COLUMN IF NOT EXISTS "shortDescriptionGu" TEXT,
+  ADD COLUMN IF NOT EXISTS "detailedDescriptionGu" TEXT,
+  ADD COLUMN IF NOT EXISTS "publicationDate" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  ADD COLUMN IF NOT EXISTS "status" "PublicationStatus";
+
+ALTER TABLE government_schemes
+  ADD COLUMN IF NOT EXISTS "shortDescriptionGu" TEXT,
+  ADD COLUMN IF NOT EXISTS "detailedDescriptionGu" TEXT,
+  ADD COLUMN IF NOT EXISTS "publicationDate" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  ADD COLUMN IF NOT EXISTS "status" "PublicationStatus";
+
+ALTER TABLE scholarships
+  ADD COLUMN IF NOT EXISTS "shortDescriptionGu" TEXT,
+  ADD COLUMN IF NOT EXISTS "detailedDescriptionGu" TEXT,
+  ADD COLUMN IF NOT EXISTS "publicationDate" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  ADD COLUMN IF NOT EXISTS "status" "PublicationStatus";
+
+ALTER TABLE admissions
+  ADD COLUMN IF NOT EXISTS "shortDescription" TEXT,
+  ADD COLUMN IF NOT EXISTS "detailedDescription" TEXT,
+  ADD COLUMN IF NOT EXISTS "publicationDate" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  ADD COLUMN IF NOT EXISTS "status" "PublicationStatus";
+
+UPDATE government_jobs SET "status" = CASE WHEN "isActive" THEN 'PUBLISHED'::"PublicationStatus" ELSE 'DRAFT'::"PublicationStatus" END WHERE "status" IS NULL;
+UPDATE private_jobs SET "status" = CASE WHEN "isActive" THEN 'PUBLISHED'::"PublicationStatus" ELSE 'DRAFT'::"PublicationStatus" END WHERE "status" IS NULL;
+UPDATE government_schemes SET "status" = CASE WHEN "isActive" THEN 'PUBLISHED'::"PublicationStatus" ELSE 'DRAFT'::"PublicationStatus" END WHERE "status" IS NULL;
+UPDATE scholarships SET "status" = CASE WHEN "isActive" THEN 'PUBLISHED'::"PublicationStatus" ELSE 'DRAFT'::"PublicationStatus" END WHERE "status" IS NULL;
+UPDATE admissions SET "status" = CASE WHEN "isActive" THEN 'PUBLISHED'::"PublicationStatus" ELSE 'DRAFT'::"PublicationStatus" END WHERE "status" IS NULL;
+
+ALTER TABLE government_jobs ALTER COLUMN "status" SET DEFAULT 'DRAFT', ALTER COLUMN "status" SET NOT NULL;
+ALTER TABLE private_jobs ALTER COLUMN "status" SET DEFAULT 'DRAFT', ALTER COLUMN "status" SET NOT NULL;
+ALTER TABLE government_schemes ALTER COLUMN "status" SET DEFAULT 'DRAFT', ALTER COLUMN "status" SET NOT NULL;
+ALTER TABLE scholarships ALTER COLUMN "status" SET DEFAULT 'DRAFT', ALTER COLUMN "status" SET NOT NULL;
+ALTER TABLE admissions ALTER COLUMN "status" SET DEFAULT 'DRAFT', ALTER COLUMN "status" SET NOT NULL;
+
+UPDATE government_jobs
+SET "detailedDescriptionGu" = "descriptionGu"
+WHERE "detailedDescriptionGu" IS NULL;
+
+UPDATE private_jobs
+SET "detailedDescriptionGu" = "descriptionGu"
+WHERE "detailedDescriptionGu" IS NULL;
+
+UPDATE government_schemes
+SET "detailedDescriptionGu" = "descriptionGu"
+WHERE "detailedDescriptionGu" IS NULL;
+
+UPDATE scholarships
+SET "detailedDescriptionGu" = "descriptionGu"
+WHERE "detailedDescriptionGu" IS NULL;
+
+UPDATE admissions
+SET "detailedDescription" = "description"
+WHERE "detailedDescription" IS NULL;

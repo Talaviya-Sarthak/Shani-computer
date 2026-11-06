@@ -10,6 +10,7 @@ import {
   ArrowRight,
   ExternalLink,
   Download,
+  ArrowLeft,
 } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
@@ -17,16 +18,17 @@ import { GovernmentJob, PrivateJob, Category } from '../../types';
 import { Badge } from '../../components/common/Badge';
 import { Spinner } from '../../components/common/Spinner';
 import { Pagination } from '../../components/common/Pagination';
+import { getAssetUrl } from '../../utils/assetUrl';
 
-export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
-  defaultType = 'govt',
+export const JobsPage: React.FC<{ defaultType?: 'all' | 'govt' | 'private' }> = ({
+  defaultType = 'all',
 }) => {
   const { language, t, getField } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [activeTab, setActiveTab] = useState<'govt' | 'private'>(defaultType);
+  const [activeTab, setActiveTab] = useState<'all' | 'govt' | 'private'>(defaultType);
   const [search, setSearch] = useState(searchParams.get('search') || '');
-  const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || 'active');
+  const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || 'all');
   const [qualification, setQualification] = useState(searchParams.get('qualification') || '');
   const [page, setPage] = useState(1);
 
@@ -39,7 +41,18 @@ export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
     const fetchJobs = async () => {
       try {
         setLoading(true);
-        if (activeTab === 'govt') {
+        if (activeTab === 'all') {
+          const [govtResponse, privateResponse] = await Promise.all([
+            api.get('/jobs/govt', { params: { search: search || undefined, status: statusFilter, qualification: qualification || undefined, page, limit: 10 } }),
+            api.get('/jobs/private', { params: { search: search || undefined, page, limit: 10 } }),
+          ]);
+          if (govtResponse.data.success) setGovtJobs(govtResponse.data.data.items);
+          if (privateResponse.data.success) setPrivateJobs(privateResponse.data.data.items);
+          setTotalPages(Math.max(
+            govtResponse.data.data.pagination.totalPages,
+            privateResponse.data.data.pagination.totalPages,
+          ));
+        } else if (activeTab === 'govt') {
           const res = await api.get('/jobs/govt', {
             params: {
               search: search || undefined,
@@ -81,11 +94,15 @@ export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
       {/* Page Header */}
       <div className="bg-gradient-to-r from-blue-900 to-indigo-900 rounded-3xl p-8 text-white shadow-xl">
         <div className="max-w-2xl space-y-2">
+          <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-200 hover:text-white transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+            {language === 'gu' ? 'હોમ પર પાછા જાઓ' : 'Back to Home'}
+          </Link>
           <span className="text-blue-300 text-xs font-bold uppercase tracking-wider">
             {language === 'gu' ? 'ગુજરાત રોજગાર પોર્ટલ' : 'Gujarat Employment Hub'}
           </span>
           <h1 className="text-3xl sm:text-4xl font-black">
-            {activeTab === 'govt' ? t('nav.govt_jobs') : t('nav.private_jobs')}
+            {activeTab === 'all' ? (language === 'gu' ? 'તમામ નોકરીઓ' : 'All Jobs') : activeTab === 'govt' ? t('nav.govt_jobs') : t('nav.private_jobs')}
           </h1>
           <p className="text-slate-300 text-sm">
             {language === 'gu'
@@ -96,6 +113,19 @@ export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
 
         {/* Tab switchers */}
         <div className="flex space-x-2 mt-6 pt-4 border-t border-white/10">
+          <button
+            onClick={() => {
+              setActiveTab('all');
+              setPage(1);
+            }}
+            className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
+              activeTab === 'all'
+                ? 'bg-white text-blue-900 shadow-md'
+                : 'text-white/80 hover:bg-white/10'
+            }`}
+          >
+            {language === 'gu' ? 'તમામ નોકરીઓ' : 'All Jobs'}
+          </button>
           <button
             onClick={() => {
               setActiveTab('govt');
@@ -145,7 +175,7 @@ export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
           />
         </div>
 
-        {activeTab === 'govt' && (
+        {(activeTab === 'all' || activeTab === 'govt') && (
           <div className="flex flex-wrap items-center gap-3">
             <select
               value={statusFilter}
@@ -178,6 +208,47 @@ export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
       {/* Jobs Listing */}
       {loading ? (
         <Spinner />
+      ) : activeTab === 'all' ? (
+        <div className="space-y-10">
+          <section>
+            <h2 className="mb-4 text-xl font-black text-slate-900">{t('nav.govt_jobs')}</h2>
+            {govtJobs.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500">{t('common.no_records')}</div>
+            ) : (
+              <div className="space-y-4">
+                {govtJobs.map((job) => (
+                  <Link key={job.id} to={`/jobs/govt/${job.slug}`} className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md md:flex-row md:items-center">
+                    {job.imageUrl && <img src={getAssetUrl(job.imageUrl)} alt="" className="h-40 w-full rounded-xl object-cover md:w-56" />}
+                    <div>
+                      <p className="text-xs font-bold text-blue-700">{getField(job, 'organization')}</p>
+                      <h3 className="mt-2 text-lg font-bold text-slate-900">{getField(job, 'title')}</h3>
+                      <p className="mt-2 text-xs text-slate-500">{job.publicationDate ? new Date(job.publicationDate).toLocaleDateString('en-GB') : ''}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+          <section>
+            <h2 className="mb-4 text-xl font-black text-slate-900">{t('nav.private_jobs')}</h2>
+            {privateJobs.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500">{t('common.no_records')}</div>
+            ) : (
+              <div className="space-y-4">
+                {privateJobs.map((job) => (
+                  <Link key={job.id} to={`/jobs/private/${job.slug}`} className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md md:flex-row md:items-center">
+                    {job.imageUrl && <img src={getAssetUrl(job.imageUrl)} alt="" className="h-40 w-full rounded-xl object-cover md:w-56" />}
+                    <div>
+                      <p className="text-xs font-bold text-indigo-700">{job.companyName}</p>
+                      <h3 className="mt-2 text-lg font-bold text-slate-900">{getField(job, 'title')}</h3>
+                      <p className="mt-2 text-xs text-slate-500">{job.publicationDate ? new Date(job.publicationDate).toLocaleDateString('en-GB') : ''}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
       ) : activeTab === 'govt' ? (
         govtJobs.length === 0 ? (
           <div className="bg-white rounded-2xl p-12 text-center border border-slate-200 text-slate-500">
@@ -186,10 +257,12 @@ export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
         ) : (
           <div className="space-y-4">
             {govtJobs.map((job) => (
-              <div
+              <Link
                 key={job.id}
+                to={`/jobs/govt/${job.slug}`}
                 className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-6"
               >
+                {job.imageUrl && <img src={getAssetUrl(job.imageUrl)} alt="" className="h-40 w-full rounded-xl object-cover md:w-56" />}
                 <div className="space-y-2.5 max-w-3xl">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-md">
@@ -203,11 +276,8 @@ export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
                     {job.isFeatured && <Badge variant="warning">{t('common.featured')}</Badge>}
                   </div>
 
-                  <Link to={`/jobs/govt/${job.slug}`}>
-                    <h2 className="text-lg sm:text-xl font-bold text-slate-900 hover:text-blue-600 transition-colors">
-                      {getField(job, 'title')}
-                    </h2>
-                  </Link>
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">{getField(job, 'title')}</h2>
+                  <p className="text-xs text-slate-500">{job.publicationDate ? new Date(job.publicationDate).toLocaleDateString('en-GB') : ''}</p>
 
                   <div className="flex flex-wrap gap-4 text-xs text-slate-600">
                     <span className="flex items-center space-x-1">
@@ -230,27 +300,7 @@ export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
                   </div>
                 </div>
 
-                <div className="flex flex-row md:flex-col items-center md:items-end justify-between gap-3 shrink-0 pt-4 md:pt-0 border-t md:border-t-0 border-slate-100">
-                  <Link
-                    to={`/jobs/govt/${job.slug}`}
-                    className="w-full md:w-auto text-center bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-colors shadow-sm"
-                  >
-                    {language === 'gu' ? 'સંપૂર્ણ વિગત અને પરિપત્ર' : 'View Details & Circular'}
-                  </Link>
-
-                  {job.applyUrl && (
-                    <a
-                      href={job.applyUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs font-semibold text-slate-600 hover:text-blue-600 flex items-center space-x-1"
-                    >
-                      <span>{t('common.apply_now')}</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                </div>
-              </div>
+              </Link>
             ))}
           </div>
         )
@@ -263,10 +313,12 @@ export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
         ) : (
           <div className="space-y-4">
             {privateJobs.map((pJob) => (
-              <div
+              <Link
                 key={pJob.id}
+                to={`/jobs/private/${pJob.slug}`}
                 className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-6"
               >
+                {pJob.imageUrl && <img src={getAssetUrl(pJob.imageUrl)} alt="" className="h-40 w-full rounded-xl object-cover md:w-56" />}
                 <div className="space-y-2 max-w-3xl">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-md">
@@ -274,9 +326,8 @@ export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
                     </span>
                     <Badge variant="neutral">{pJob.employmentType}</Badge>
                   </div>
-                  <h2 className="text-lg font-bold text-slate-900">
-                    {getField(pJob, 'title')}
-                  </h2>
+                  <h2 className="text-lg font-bold text-slate-900">{getField(pJob, 'title')}</h2>
+                  <p className="text-xs text-slate-500">{pJob.publicationDate ? new Date(pJob.publicationDate).toLocaleDateString('en-GB') : ''}</p>
                   <div className="flex flex-wrap gap-4 text-xs text-slate-600">
                     <span>
                       <strong>{language === 'gu' ? 'સ્થળ:' : 'Location:'}</strong>{' '}
@@ -297,17 +348,7 @@ export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
                   </p>
                 </div>
 
-                {pJob.applyLink && (
-                  <a
-                    href={pJob.applyLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-colors shrink-0 text-center"
-                  >
-                    {t('common.apply_now')}
-                  </a>
-                )}
-              </div>
+              </Link>
             ))}
           </div>
         )
@@ -322,4 +363,3 @@ export const JobsPage: React.FC<{ defaultType?: 'govt' | 'private' }> = ({
     </div>
   );
 };
-

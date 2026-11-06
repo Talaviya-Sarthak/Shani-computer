@@ -1,18 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, Image as ImageIcon, ExternalLink } from 'lucide-react';
+import { Plus, Image as ImageIcon, ArrowUp, ArrowDown } from 'lucide-react';
 import { api } from '../../services/api';
-import { BilingualInput } from '../../components/admin/BilingualField';
+import { FileUpload } from '../../components/common/FileUpload';
 
 interface HomeSlide {
   id: string;
-  titleEn?: string;
-  titleGu?: string;
-  subtitleEn?: string;
-  subtitleGu?: string;
   imageUrl: string;
-  linkUrl?: string;
-  linkTextEn?: string;
-  linkTextGu?: string;
   sortOrder: number;
   isActive: boolean;
   startDate?: string;
@@ -26,8 +19,7 @@ export const AdminHomeSlidesPage: React.FC = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const [form, setForm] = useState({
-    titleEn: '', titleGu: '', subtitleEn: '', subtitleGu: '',
-    imageUrl: '', linkUrl: '', linkTextEn: '', linkTextGu: '',
+    imageUrl: '',
     isActive: true, startDate: '', endDate: '',
   });
 
@@ -59,10 +51,7 @@ export const AdminHomeSlidesPage: React.FC = () => {
   const handleEdit = (slide: HomeSlide) => {
     setEditingId(slide.id);
     setForm({
-      titleEn: slide.titleEn || '', titleGu: slide.titleGu || '',
-      subtitleEn: slide.subtitleEn || '', subtitleGu: slide.subtitleGu || '',
-      imageUrl: slide.imageUrl, linkUrl: slide.linkUrl || '',
-      linkTextEn: slide.linkTextEn || '', linkTextGu: slide.linkTextGu || '',
+      imageUrl: slide.imageUrl,
       isActive: slide.isActive,
       startDate: slide.startDate ? slide.startDate.split('T')[0] : '',
       endDate: slide.endDate ? slide.endDate.split('T')[0] : '',
@@ -78,11 +67,25 @@ export const AdminHomeSlidesPage: React.FC = () => {
     } catch (err) { console.error(err); }
   };
 
+  const moveSlide = async (slide: HomeSlide, direction: -1 | 1) => {
+    const index = slides.findIndex((item) => item.id === slide.id);
+    const target = slides[index + direction];
+    if (!target) return;
+    try {
+      await Promise.all([
+        api.put(`/website/admin/home-slides/${slide.id}`, { sortOrder: target.sortOrder }),
+        api.put(`/website/admin/home-slides/${target.id}`, { sortOrder: slide.sortOrder }),
+      ]);
+      await fetchSlides();
+    } catch (err) {
+      console.error('Failed to reorder slides:', err);
+    }
+  };
+
   const resetForm = () => {
     setEditingId(null);
     setForm({
-      titleEn: '', titleGu: '', subtitleEn: '', subtitleGu: '',
-      imageUrl: '', linkUrl: '', linkTextEn: '', linkTextGu: '',
+      imageUrl: '',
       isActive: true, startDate: '', endDate: '',
     });
   };
@@ -106,23 +109,14 @@ export const AdminHomeSlidesPage: React.FC = () => {
         <div className="bg-white rounded-3xl border border-slate-200 p-6">
           <h2 className="text-lg font-bold text-slate-900 mb-4">{editingId ? 'Edit Slide' : 'Add Slide'}</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">Image URL *</label>
-              <div className="flex space-x-2">
-                <input type="url" required value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} placeholder="https://..." className="flex-1 px-3.5 py-2 border rounded-xl text-sm" />
-                {form.imageUrl && <img src={form.imageUrl} alt="Preview" className="w-20 h-12 rounded-lg object-cover border" />}
-              </div>
-            </div>
-
-            <BilingualInput labelEn="Title" labelGu="શીર્ષક" valueEn={form.titleEn} valueGu={form.titleGu} onChangeEn={(v) => setForm({ ...form, titleEn: v })} onChangeGu={(v) => setForm({ ...form, titleGu: v })} />
-            <BilingualInput labelEn="Subtitle" labelGu="ઉપશીર્ષક" valueEn={form.subtitleEn} valueGu={form.subtitleGu} onChangeEn={(v) => setForm({ ...form, subtitleEn: v })} onChangeGu={(v) => setForm({ ...form, subtitleGu: v })} />
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700">Link URL</label>
-                <input type="url" value={form.linkUrl} onChange={(e) => setForm({ ...form, linkUrl: e.target.value })} placeholder="https://..." className="w-full px-3.5 py-2 border rounded-xl text-sm" />
-              </div>
-              <BilingualInput labelEn="Link Text" labelGu="લિંક ટेક્સ્ટ" valueEn={form.linkTextEn} valueGu={form.linkTextGu} onChangeEn={(v) => setForm({ ...form, linkTextEn: v })} onChangeGu={(v) => setForm({ ...form, linkTextGu: v })} />
+            <div>
+              <FileUpload
+                label="Slider Image (સ્લાઇડર ફોટો અપલોડ કરો) *"
+                value={form.imageUrl}
+                onChange={(url) => setForm({ ...form, imageUrl: url })}
+                folder="slides"
+                accept="image/*"
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -153,7 +147,7 @@ export const AdminHomeSlidesPage: React.FC = () => {
         {slides.map((slide) => (
           <div key={slide.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-lg transition-shadow">
             <div className="aspect-[16/9] bg-slate-100 relative">
-              {slide.imageUrl ? <img src={slide.imageUrl} alt={slide.titleEn || 'Slide'} className="w-full h-full object-cover" /> : (
+              {slide.imageUrl ? <img src={slide.imageUrl} alt="Homepage promotional slide" className="w-full h-full object-cover" /> : (
                 <div className="w-full h-full flex items-center justify-center text-slate-400"><ImageIcon className="w-12 h-12" /></div>
               )}
               <div className="absolute top-2 right-2 flex space-x-1">
@@ -161,14 +155,9 @@ export const AdminHomeSlidesPage: React.FC = () => {
               </div>
             </div>
             <div className="p-4">
-              {slide.titleEn && <h3 className="font-bold text-slate-900">{slide.titleEn}</h3>}
-              {slide.subtitleEn && <p className="text-sm text-slate-500 mb-2">{slide.subtitleEn}</p>}
-              {slide.linkUrl && (
-                <a href={slide.linkUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline flex items-center space-x-1 mb-3">
-                  <ExternalLink className="w-3 h-3" /><span>View Link</span>
-                </a>
-              )}
               <div className="flex space-x-2 pt-2 border-t border-slate-100">
+                <button onClick={() => moveSlide(slide, -1)} disabled={slides.indexOf(slide) === 0} className="p-1.5 text-slate-500 disabled:opacity-30" title="Move up"><ArrowUp className="w-4 h-4" /></button>
+                <button onClick={() => moveSlide(slide, 1)} disabled={slides.indexOf(slide) === slides.length - 1} className="p-1.5 text-slate-500 disabled:opacity-30" title="Move down"><ArrowDown className="w-4 h-4" /></button>
                 <button onClick={() => handleEdit(slide)} className="flex-1 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50 rounded-lg">Edit</button>
                 <button onClick={() => handleDelete(slide.id)} className="flex-1 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-lg">Delete</button>
               </div>

@@ -9,8 +9,6 @@ import {
   Clock,
   ShieldAlert,
   Globe,
-  ExternalLink,
-  Download,
 } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
@@ -69,58 +67,7 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Col 2: Quick Links */}
-          <div>
-            <h4 className="text-white font-bold text-base mb-4 border-l-4 border-blue-500 pl-2.5">
-              {language === 'gu' ? 'મુખ્ય વિભાગો' : 'Key Categories'}
-            </h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link to="/jobs/govt" className="hover:text-blue-400 transition-colors">
-                  {t('nav.govt_jobs')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/government/schemes" className="hover:text-blue-400 transition-colors">
-                  {t('nav.govt_schemes')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/government/services" className="hover:text-blue-400 transition-colors">
-                  {t('nav.govt_services')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/education/ccc" className="hover:text-blue-400 transition-colors">
-                  {t('nav.ccc_resources')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/education/universities" className="hover:text-blue-400 transition-colors">
-                  {t('nav.universities')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/ipo" className="hover:text-blue-400 transition-colors">
-                  {t('nav.ipo')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/property" className="hover:text-blue-400 transition-colors">
-                  {t('nav.property')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/install" className="inline-flex items-center gap-1 text-blue-400 hover:text-blue-300 transition-colors">
-                  <Download className="h-3.5 w-3.5" />
-                  {language === 'gu' ? 'એપ ઇન્સ્ટોલ કરો' : 'Install App'}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-
-          {/* Col 3: Dynamic Pages */}
+          {/* Dynamic Pages */}
           {pages.length > 0 && (
             <div>
               <h4 className="text-white font-bold text-base mb-4 border-l-4 border-purple-500 pl-2.5">
@@ -138,7 +85,7 @@ export const Footer: React.FC = () => {
             </div>
           )}
 
-          {/* Col 4: Contact & Hours */}
+          {/* Contact & Hours */}
           <div className="space-y-3">
             <h4 className="text-white font-bold text-base mb-4 border-l-4 border-amber-500 pl-2.5">
               {language === 'gu' ? 'સંપર્ક અને સરનામું' : 'Contact & Location'}

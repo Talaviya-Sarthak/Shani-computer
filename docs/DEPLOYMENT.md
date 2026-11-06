@@ -47,6 +47,9 @@ This guide provides step-by-step instructions for deploying the Shani Computer p
    SUPABASE_URL=https://[YOUR-PROJECT-ID].supabase.co
    SUPABASE_KEY=[YOUR-SUPABASE-SERVICE-ROLE-KEY]
    SUPABASE_STORAGE_BUCKET=shani-computer
+   ADMIN_EMAIL=admin@shanicomputer.com
+   ADMIN_PASSWORD=[CHANGE-TO-A-UNIQUE-SECURE-PASSWORD]
+   ADMIN_FULL_NAME=Shani Computer Administrator
    ```
 6. Click **Create Web Service**.
 7. Once deployed, run the database seed from Render's shell or locally by connecting to the Supabase database URL:
@@ -84,4 +87,3 @@ This guide provides step-by-step instructions for deploying the Shani Computer p
 - [ ] Submit a test property listing on `/property` and verify it appears with `PENDING` status in the Admin Dashboard.
 - [ ] Click **Approve** in the admin panel and confirm it immediately becomes visible to public visitors.
 - [ ] Verify that clicking the WhatsApp enquiry button on computer services and products generates a pre-filled WhatsApp chat link.
-

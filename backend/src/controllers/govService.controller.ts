@@ -3,6 +3,9 @@ import { prisma } from '../utils/prisma';
 import { createSlug } from '../utils/slugify';
 import { AuthenticatedRequest } from '../middleware/auth.middleware';
 
+const isUuid = (value: string): boolean =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+
 export class GovServiceController {
   // -------------------------------------------------------------
   // Government Services (PAN, Passport, Ration, Certificates)
@@ -66,9 +69,7 @@ export class GovServiceController {
     try {
       const { slug } = req.params;
       const service = await prisma.governmentService.findFirst({
-        where: {
-          OR: [{ slug }, { id: slug }],
-        },
+        where: isUuid(slug) ? { OR: [{ slug }, { id: slug }] } : { slug },
         include: { category: true },
       });
 
@@ -165,7 +166,7 @@ export class GovServiceController {
       const take = parseInt(String(limit), 10) || 12;
       const skip = (pageNum - 1) * take;
 
-      const where: any = { isActive: true };
+      const where: any = { isActive: true, status: 'PUBLISHED' };
 
       if (isFeatured === 'true') {
         where.isFeatured = true;
@@ -217,9 +218,7 @@ export class GovServiceController {
     try {
       const { slug } = req.params;
       const scheme = await prisma.governmentScheme.findFirst({
-        where: {
-          OR: [{ slug }, { id: slug }],
-        },
+        where: isUuid(slug) ? { OR: [{ slug }, { id: slug }] } : { slug },
         include: { category: true },
       });
 
@@ -257,7 +256,11 @@ export class GovServiceController {
       const slug = body.slug || createSlug(body.titleEn);
 
       const scheme = await prisma.governmentScheme.create({
-        data: { ...body, slug },
+        data: {
+          ...body,
+          slug,
+          publicationDate: body.publicationDate ? new Date(body.publicationDate) : new Date(),
+        },
       });
 
       if (req.admin?.userId) {
@@ -285,7 +288,12 @@ export class GovServiceController {
       const { id } = req.params;
       const scheme = await prisma.governmentScheme.update({
         where: { id },
-        data: req.body,
+        data: {
+          ...req.body,
+          ...(req.body.publicationDate !== undefined && {
+            publicationDate: req.body.publicationDate ? new Date(req.body.publicationDate) : new Date(),
+          }),
+        },
       });
 
       res.status(200).json({ success: true, data: scheme });
@@ -306,4 +314,3 @@ export class GovServiceController {
     }
   }
 }
-

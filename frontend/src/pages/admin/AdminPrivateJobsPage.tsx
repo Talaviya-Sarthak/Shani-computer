@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Edit, Plus, Trash2, X } from 'lucide-react';
 import { api } from '../../services/api';
 import { Spinner } from '../../components/common/Spinner';
-import { BilingualInput, BilingualTextarea } from '../../components/admin/BilingualField';
+import { BilingualInput } from '../../components/admin/BilingualField';
+import { RichTextEditor } from '../../components/common/RichTextEditor';
+import { FileUpload } from '../../components/common/FileUpload';
 import { PrivateJob } from '../../types';
 
 type PrivateJobForm = Omit<PrivateJob, 'id' | 'slug' | 'createdAt'>;
@@ -12,6 +14,7 @@ const emptyForm: PrivateJobForm = {
   locationEn: '', locationGu: '', salaryRange: '', experience: '',
   qualificationEn: '', qualificationGu: '', skills: '', employmentType: 'Full Time',
   descriptionEn: '', descriptionGu: '', applyLink: '', contactInfo: '',
+  imageUrl: '', shortDescriptionGu: '', publicationDate: '', status: 'DRAFT',
   isFeatured: false, isActive: true,
 };
 
@@ -52,6 +55,9 @@ export const AdminPrivateJobsPage: React.FC = () => {
       skills: job.skills || '', employmentType: job.employmentType,
       descriptionEn: job.descriptionEn, descriptionGu: job.descriptionGu,
       applyLink: job.applyLink || '', contactInfo: job.contactInfo || '',
+      imageUrl: job.imageUrl || '', shortDescriptionGu: job.shortDescriptionGu || '',
+      publicationDate: job.publicationDate ? job.publicationDate.substring(0, 10) : '',
+      status: job.status || (job.isActive ? 'PUBLISHED' : 'DRAFT'),
       isFeatured: job.isFeatured, isActive: job.isActive,
     });
     setShowForm(true);
@@ -145,6 +151,11 @@ export const AdminPrivateJobsPage: React.FC = () => {
             <h2 className="mb-6 text-xl font-black text-slate-900">{editingJob ? 'Edit Private Job' : 'Add Private Job'}</h2>
             <form onSubmit={handleSubmit} className="max-h-[75vh] space-y-4 overflow-y-auto pr-2">
               <BilingualInput labelEn="Job Title" valueEn={form.titleEn} valueGu={form.titleGu} onChangeEn={(v) => update('titleEn', v)} onChangeGu={(v) => update('titleGu', v)} required />
+              <FileUpload label="Display Image (લિસ્ટિંગ ફોટો)" value={form.imageUrl} onChange={(url) => update('imageUrl', url)} folder="private-jobs" />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="space-y-1 text-xs font-bold text-slate-700">Short Description<textarea value={form.shortDescriptionGu} onChange={(e) => update('shortDescriptionGu', e.target.value)} className="mt-1 w-full rounded-xl border px-3.5 py-2 text-sm font-normal" rows={3} /></label>
+                <div className="space-y-2"><label className="text-xs font-bold text-slate-700">Publication Date<input type="date" value={form.publicationDate} onChange={(e) => update('publicationDate', e.target.value)} className="mt-1 w-full rounded-xl border px-3.5 py-2 text-sm font-normal" /></label><select value={form.status} onChange={(e) => update('status', e.target.value as 'DRAFT' | 'PUBLISHED')} className="w-full rounded-xl border px-3.5 py-2 text-sm"><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option></select></div>
+              </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="space-y-1 text-xs font-bold text-slate-700">Company Name<input required value={form.companyName} onChange={(e) => update('companyName', e.target.value)} className="mt-1 w-full rounded-xl border px-3.5 py-2 text-sm font-normal" /></label>
                 <label className="space-y-1 text-xs font-bold text-slate-700">Employment Type<input value={form.employmentType} onChange={(e) => update('employmentType', e.target.value)} className="mt-1 w-full rounded-xl border px-3.5 py-2 text-sm font-normal" /></label>
@@ -156,7 +167,31 @@ export const AdminPrivateJobsPage: React.FC = () => {
                 ))}
               </div>
               <BilingualInput labelEn="Qualification" valueEn={form.qualificationEn} valueGu={form.qualificationGu} onChangeEn={(v) => update('qualificationEn', v)} onChangeGu={(v) => update('qualificationGu', v)} required />
-              <BilingualTextarea labelEn="Description" valueEn={form.descriptionEn} valueGu={form.descriptionGu} onChangeEn={(v) => update('descriptionEn', v)} onChangeGu={(v) => update('descriptionGu', v)} required rows={4} />
+              <div className="space-y-2">
+                <FileUpload
+                  label="Company Logo / Job Banner (લોગો અથવા ફોટો)"
+                  value={form.companyLogo}
+                  onChange={(url) => update('companyLogo', url)}
+                  folder="private-jobs"
+                />
+              </div>
+
+              {/* Single Gujarati Rich Text Description */}
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-700 uppercase block">
+                  Job Description in Gujarati (નોકરીની વિગત - ગુજરાતીમાં) *
+                </label>
+                <p className="text-xs text-slate-500 mb-2">
+                  Rich Text Editor: Bold, Italic, Bullet points, Headings, Links. English translation is automatically handled on the frontend.
+                </p>
+                <RichTextEditor
+                  value={form.descriptionGu}
+                  onChange={(html) => {
+                    update('descriptionGu', html);
+                    update('descriptionEn', html);
+                  }}
+                />
+              </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="space-y-1 text-xs font-bold text-slate-700">Apply URL<input type="url" value={form.applyLink} onChange={(e) => update('applyLink', e.target.value)} className="mt-1 w-full rounded-xl border px-3.5 py-2 text-sm font-normal" /></label>
                 <label className="space-y-1 text-xs font-bold text-slate-700">Contact Info<input value={form.contactInfo} onChange={(e) => update('contactInfo', e.target.value)} className="mt-1 w-full rounded-xl border px-3.5 py-2 text-sm font-normal" /></label>

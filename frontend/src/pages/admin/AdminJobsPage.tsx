@@ -4,7 +4,9 @@ import { api } from '../../services/api';
 import { GovernmentJob, Category } from '../../types';
 import { Badge } from '../../components/common/Badge';
 import { Spinner } from '../../components/common/Spinner';
-import { BilingualInput, BilingualTextarea } from '../../components/admin/BilingualField';
+import { BilingualInput } from '../../components/admin/BilingualField';
+import { RichTextEditor } from '../../components/common/RichTextEditor';
+import { FileUpload } from '../../components/common/FileUpload';
 
 export const AdminJobsPage: React.FC = () => {
   const [jobs, setJobs] = useState<GovernmentJob[]>([]);
@@ -31,6 +33,10 @@ export const AdminJobsPage: React.FC = () => {
     officialPdfUrl: '',
     descriptionEn: '',
     descriptionGu: '',
+    imageUrl: '',
+    shortDescriptionGu: '',
+    publicationDate: '',
+    status: 'DRAFT' as 'DRAFT' | 'PUBLISHED',
     categoryId: '',
     isFeatured: false,
     isActive: true,
@@ -76,6 +82,10 @@ export const AdminJobsPage: React.FC = () => {
       officialPdfUrl: '',
       descriptionEn: '',
       descriptionGu: '',
+      imageUrl: '',
+      shortDescriptionGu: '',
+      publicationDate: '',
+      status: 'DRAFT',
       categoryId: categories[0]?.id || '',
       isFeatured: false,
       isActive: true,
@@ -103,6 +113,10 @@ export const AdminJobsPage: React.FC = () => {
       officialPdfUrl: job.officialPdfUrl || '',
       descriptionEn: job.descriptionEn,
       descriptionGu: job.descriptionGu,
+      imageUrl: job.imageUrl || '',
+      shortDescriptionGu: job.shortDescriptionGu || '',
+      publicationDate: job.publicationDate ? job.publicationDate.substring(0, 10) : '',
+      status: job.status || (job.isActive ? 'PUBLISHED' : 'DRAFT'),
       categoryId: job.categoryId || '',
       isFeatured: job.isFeatured,
       isActive: job.isActive,
@@ -129,6 +143,7 @@ export const AdminJobsPage: React.FC = () => {
         startDate: formData.startDate ? new Date(formData.startDate).toISOString() : null,
         endDate: formData.endDate ? new Date(formData.endDate).toISOString() : null,
         categoryId: formData.categoryId || null,
+        publicationDate: formData.publicationDate || null,
       };
 
       if (editingJob) {
@@ -239,6 +254,27 @@ export const AdminJobsPage: React.FC = () => {
                 required
               />
 
+              <FileUpload
+                label="Display Image (લિસ્ટિંગ ફોટો)"
+                value={formData.imageUrl}
+                onChange={(url) => setFormData({ ...formData, imageUrl: url })}
+                folder="government-jobs"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="space-y-1 text-xs font-bold text-slate-700">
+                  Short Description (ટૂંકી માહિતી)
+                  <textarea value={formData.shortDescriptionGu} onChange={(e) => setFormData({ ...formData, shortDescriptionGu: e.target.value })} className="w-full px-3.5 py-2 border rounded-xl text-sm" rows={3} />
+                </label>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-slate-700 block">Publication Date</label>
+                  <input type="date" value={formData.publicationDate} onChange={(e) => setFormData({ ...formData, publicationDate: e.target.value })} className="w-full px-3.5 py-2 border rounded-xl text-sm" />
+                  <select value={formData.status} onChange={(e) => setFormData({ ...formData, status: e.target.value as 'DRAFT' | 'PUBLISHED' })} className="w-full px-3.5 py-2 border rounded-xl text-sm">
+                    <option value="DRAFT">Draft</option>
+                    <option value="PUBLISHED">Published</option>
+                  </select>
+                </div>
+              </div>
+
               <BilingualInput
                 labelEn="Organization"
                 valueEn={formData.organizationEn}
@@ -316,34 +352,41 @@ export const AdminJobsPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-700">Official Apply URL</label>
+                  <label className="text-xs font-bold text-slate-700">Official Apply Online URL</label>
                   <input
                     type="url"
                     value={formData.applyUrl}
                     onChange={(e) => setFormData({ ...formData, applyUrl: e.target.value })}
+                    placeholder="https://..."
                     className="w-full px-3.5 py-2 border rounded-xl text-sm"
                   />
                 </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-700">Official Notification PDF URL</label>
-                  <input
-                    type="text"
+                <div>
+                  <FileUpload
+                    label="Official Notification PDF (નોટિફિકેશન PDF)"
                     value={formData.officialPdfUrl}
-                    onChange={(e) => setFormData({ ...formData, officialPdfUrl: e.target.value })}
-                    className="w-full px-3.5 py-2 border rounded-xl text-sm"
+                    onChange={(url) => setFormData({ ...formData, officialPdfUrl: url })}
+                    folder="job-pdfs"
+                    accept="application/pdf,image/*"
                   />
                 </div>
               </div>
 
-              <BilingualTextarea
-                labelEn="Description"
-                valueEn={formData.descriptionEn}
-                valueGu={formData.descriptionGu}
-                onChangeEn={(v) => setFormData({ ...formData, descriptionEn: v })}
-                onChangeGu={(v) => setFormData({ ...formData, descriptionGu: v })}
-                required
-                rows={3}
-              />
+              {/* Single Gujarati Rich Text Description */}
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-700 uppercase block">
+                  Job Description in Gujarati (સંપૂર્ણ વિગતો - ગુજરાતીમાં) *
+                </label>
+                <p className="text-xs text-slate-500 mb-2">
+                  Rich Text Editor: Bold, Italic, Headings, Lists, Alignment, Links. English translation is automatically handled on the frontend.
+                </p>
+                <RichTextEditor
+                  value={formData.descriptionGu}
+                  onChange={(html) =>
+                    setFormData({ ...formData, descriptionGu: html, descriptionEn: html })
+                  }
+                />
+              </div>
 
               <div className="flex items-center space-x-6 pt-2">
                 <label className="flex items-center space-x-2 text-xs font-bold text-slate-700 cursor-pointer">
@@ -389,4 +432,3 @@ export const AdminJobsPage: React.FC = () => {
     </div>
   );
 };
-

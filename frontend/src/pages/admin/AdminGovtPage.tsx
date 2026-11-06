@@ -5,6 +5,8 @@ import { GovernmentService, GovernmentScheme } from '../../types';
 import { Badge } from '../../components/common/Badge';
 import { Spinner } from '../../components/common/Spinner';
 import { BilingualInput, BilingualTextarea } from '../../components/admin/BilingualField';
+import { RichTextEditor } from '../../components/common/RichTextEditor';
+import { FileUpload } from '../../components/common/FileUpload';
 
 export const AdminGovtPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'services' | 'schemes'>('services');
@@ -20,6 +22,10 @@ export const AdminGovtPage: React.FC = () => {
     titleGu: '',
     descriptionEn: '',
     descriptionGu: '',
+    imageUrl: '',
+    shortDescriptionGu: '',
+    publicationDate: '',
+    status: 'DRAFT' as 'DRAFT' | 'PUBLISHED',
     eligibilityEn: '',
     eligibilityGu: '',
     documentsEn: '',
@@ -64,6 +70,10 @@ export const AdminGovtPage: React.FC = () => {
       titleGu: '',
       descriptionEn: '',
       descriptionGu: '',
+      imageUrl: '',
+      shortDescriptionGu: '',
+      publicationDate: '',
+      status: 'DRAFT',
       eligibilityEn: '',
       eligibilityGu: '',
       documentsEn: '',
@@ -89,6 +99,10 @@ export const AdminGovtPage: React.FC = () => {
       titleGu: item.titleGu,
       descriptionEn: item.descriptionEn,
       descriptionGu: item.descriptionGu,
+      imageUrl: item.imageUrl || '',
+      shortDescriptionGu: item.shortDescriptionGu || '',
+      publicationDate: item.publicationDate ? item.publicationDate.substring(0, 10) : '',
+      status: item.status || (item.isActive ? 'PUBLISHED' : 'DRAFT'),
       eligibilityEn: item.eligibilityEn || '',
       eligibilityGu: item.eligibilityGu || '',
       documentsEn: item.documentsEn || '',
@@ -122,10 +136,13 @@ export const AdminGovtPage: React.FC = () => {
     e.preventDefault();
     try {
       const endpoint = activeTab === 'services' ? '/government/services' : '/government/schemes';
+      const payload = activeTab === 'schemes'
+        ? formData
+        : (({ imageUrl, shortDescriptionGu, publicationDate, status, ...serviceData }) => serviceData)(formData);
       if (editingItem) {
-        await api.put(`${endpoint}/${editingItem.id}`, formData);
+        await api.put(`${endpoint}/${editingItem.id}`, payload);
       } else {
-        await api.post(endpoint, formData);
+        await api.post(endpoint, payload);
       }
       setShowModal(false);
       fetchData();
@@ -249,15 +266,30 @@ export const AdminGovtPage: React.FC = () => {
                 required
               />
 
-              <BilingualTextarea
-                labelEn="Description"
-                valueEn={formData.descriptionEn}
-                valueGu={formData.descriptionGu}
-                onChangeEn={(v) => setFormData({ ...formData, descriptionEn: v })}
-                onChangeGu={(v) => setFormData({ ...formData, descriptionGu: v })}
-                required
-                rows={2}
-              />
+              {activeTab === 'schemes' && (
+                <>
+                  <FileUpload label="Display Image (લિસ્ટિંગ ફોટો)" value={formData.imageUrl} onChange={(url) => setFormData({ ...formData, imageUrl: url })} folder="government-schemes" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <label className="space-y-1 text-xs font-bold text-slate-700">Short Description<textarea value={formData.shortDescriptionGu} onChange={(e) => setFormData({ ...formData, shortDescriptionGu: e.target.value })} className="w-full px-3.5 py-2 border rounded-xl text-sm" rows={3} /></label>
+                    <div className="space-y-2"><label className="text-xs font-bold text-slate-700">Publication Date<input type="date" value={formData.publicationDate} onChange={(e) => setFormData({ ...formData, publicationDate: e.target.value })} className="w-full px-3.5 py-2 border rounded-xl text-sm" /></label><select value={formData.status} onChange={(e) => setFormData({ ...formData, status: e.target.value as 'DRAFT' | 'PUBLISHED' })} className="w-full px-3.5 py-2 border rounded-xl text-sm"><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option></select></div>
+                  </div>
+                </>
+              )}
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-700 uppercase block">
+                  Description in Gujarati (વિગતવાર માહિતી - ગુજરાતીમાં) *
+                </label>
+                <p className="text-xs text-slate-500 mb-2">
+                  Rich Text Editor: Bold, Italic, Headings, Lists, Alignment, Links. English translation is automatically handled on the frontend.
+                </p>
+                <RichTextEditor
+                  value={formData.descriptionGu}
+                  onChange={(html) =>
+                    setFormData({ ...formData, descriptionGu: html, descriptionEn: html })
+                  }
+                />
+              </div>
 
               <BilingualTextarea
                 labelEn="Required Documents"
@@ -311,4 +343,3 @@ export const AdminGovtPage: React.FC = () => {
     </div>
   );
 };
-

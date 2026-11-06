@@ -13,6 +13,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
 import { GovernmentScheme } from '../../types';
 import { Spinner } from '../../components/common/Spinner';
+import { TranslatedHtml } from '../../components/common/TranslatedHtml';
 
 export const GovSchemeDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -68,6 +69,7 @@ export const GovSchemeDetailPage: React.FC = () => {
       </Link>
 
       <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-md space-y-8">
+        {scheme.imageUrl && <img src={scheme.imageUrl} alt="" className="max-h-[28rem] w-full rounded-2xl object-cover" />}
         <div>
           <span className="text-xs font-bold text-teal-800 bg-teal-100 px-3 py-1 rounded-full uppercase tracking-wider">
             {language === 'gu' ? 'કલ્યાણકારી યોજના' : 'Welfare Scheme'}
@@ -75,9 +77,10 @@ export const GovSchemeDetailPage: React.FC = () => {
           <h1 className="text-2xl sm:text-4xl font-black text-slate-900 mt-2 mb-3">
             {getField(scheme, 'title')}
           </h1>
-          <p className="text-slate-600 text-sm leading-relaxed">
-            {getField(scheme, 'description')}
-          </p>
+          {scheme.publicationDate && <p className="text-xs text-slate-500">{new Date(scheme.publicationDate).toLocaleDateString('en-GB')}</p>}
+          <div className="mt-4 pt-4 border-t border-slate-100">
+            <TranslatedHtml html={scheme.detailedDescriptionGu || scheme.descriptionGu || scheme.descriptionEn} />
+          </div>
         </div>
 
         {/* Buttons */}
@@ -171,4 +174,3 @@ export const GovSchemeDetailPage: React.FC = () => {
     </div>
   );
 };
-

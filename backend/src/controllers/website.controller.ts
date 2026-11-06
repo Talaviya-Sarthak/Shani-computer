@@ -441,7 +441,7 @@ export class WebsiteController {
       const take = parseInt(String(limit), 10) || 10;
       const skip = (pageNum - 1) * take;
 
-      const where: any = { isActive: true };
+      const where: any = { isActive: true, status: 'PUBLISHED' };
       if (isFeatured === 'true') where.isFeatured = true;
 
       const [total, scholarships] = await Promise.all([
@@ -484,6 +484,7 @@ export class WebsiteController {
         data: {
           ...data,
           deadlineDate: deadlineDate ? new Date(deadlineDate) : null,
+          publicationDate: req.body.publicationDate ? new Date(req.body.publicationDate) : new Date(),
         },
       });
       res.json({ success: true, data: scholarship });
@@ -501,7 +502,12 @@ export class WebsiteController {
         where: { id },
         data: {
           ...data,
-          deadlineDate: deadlineDate ? new Date(deadlineDate) : null,
+          ...(deadlineDate !== undefined && {
+            deadlineDate: deadlineDate ? new Date(deadlineDate) : null,
+          }),
+          ...(req.body.publicationDate !== undefined && {
+            publicationDate: req.body.publicationDate ? new Date(req.body.publicationDate) : new Date(),
+          }),
         },
       });
       res.json({ success: true, data: scholarship });
@@ -560,9 +566,14 @@ export class WebsiteController {
   public static async createHomeSlide(req: AuthenticatedRequest, res: Response): Promise<void> {
     try {
       const { startDate, endDate, ...data } = req.body;
+      const lastSlide = await prisma.homeSlide.findFirst({
+        orderBy: { sortOrder: 'desc' },
+        select: { sortOrder: true },
+      });
       const slide = await prisma.homeSlide.create({
         data: {
           ...data,
+          sortOrder: data.sortOrder ?? (lastSlide?.sortOrder ?? -1) + 1,
           startDate: startDate ? new Date(startDate) : null,
           endDate: endDate ? new Date(endDate) : null,
         },
