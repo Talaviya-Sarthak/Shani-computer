@@ -82,7 +82,7 @@ export const GovSchemesPage: React.FC = () => {
               to={`/government/schemes/${scheme.slug}`}
               className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition-all group overflow-hidden"
             >
-              {scheme.imageUrl && <img src={scheme.imageUrl} alt="" className="aspect-[16/9] w-full object-cover" />}
+              {scheme.imageUrl && <img src={scheme.imageUrl} alt="" className="aspect-[4/3] w-full object-cover" />}
               <div className="space-y-3 p-6">
                 <h2 className="text-lg font-bold text-slate-900 group-hover:text-teal-700 transition-colors">
                   {getField(scheme, 'title')}

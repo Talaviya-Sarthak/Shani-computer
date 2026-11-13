@@ -6,7 +6,6 @@ import {
   Building2,
   ExternalLink,
   ArrowLeft,
-  FileText,
   CheckCircle,
 } from 'lucide-react';
 import { api } from '../../services/api';
@@ -26,7 +25,6 @@ interface AdmissionDetail {
   shortDescription?: string;
   publicationDate?: string;
   applyUrl?: string;
-  notificationUrl?: string;
   startDate?: string;
   endDate?: string;
   imageUrl?: string;
@@ -75,7 +73,7 @@ export const AdmissionDetailPage: React.FC = () => {
 
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
         {admission.imageUrl && (
-          <div className="aspect-[21/9] w-full max-h-80 overflow-hidden bg-slate-100 border-b border-slate-200">
+          <div className="h-64 w-full overflow-hidden bg-slate-100 border-b border-slate-200 sm:h-80 lg:h-[28rem]">
             <img src={admission.imageUrl} alt={admission.title} className="w-full h-full object-cover" />
           </div>
         )}
@@ -135,17 +133,6 @@ export const AdmissionDetailPage: React.FC = () => {
               >
                 <span>{language === 'gu' ? 'ઓનલાઇન અરજી કરો' : 'Apply Online'}</span>
                 <ExternalLink className="w-4 h-4" />
-              </a>
-            )}
-            {admission.notificationUrl && (
-              <a
-                href={admission.notificationUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm border border-slate-300 transition"
-              >
-                <FileText className="w-4 h-4 text-cyan-600" />
-                <span>{language === 'gu' ? 'સત્તાવાર નોટિફિકેશન' : 'Official Notification'}</span>
               </a>
             )}
           </div>

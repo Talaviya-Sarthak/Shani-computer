@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, Edit2, Trash2, Star, ExternalLink } from 'lucide-react';
 import { api } from '../../services/api';
 import { BilingualInput } from '../../components/admin/BilingualField';
@@ -33,8 +34,10 @@ interface Scholarship {
 export const AdminScholarshipsPage: React.FC = () => {
   const [scholarships, setScholarships] = useState<Scholarship[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isFormPage = location.pathname.endsWith('/new') || location.pathname.endsWith('/edit');
 
   const [form, setForm] = useState({
     titleEn: '', titleGu: '', providerEn: '', providerGu: '',
@@ -64,9 +67,9 @@ export const AdminScholarshipsPage: React.FC = () => {
       } else {
         await api.post('/website/admin/scholarships', form);
       }
-      setShowForm(false);
       resetForm();
-      fetchScholarships();
+      navigate('/admin/scholarships');
+      await fetchScholarships();
     } catch (err) { console.error(err); }
   };
 
@@ -85,7 +88,7 @@ export const AdminScholarshipsPage: React.FC = () => {
       publicationDate: s.publicationDate ? s.publicationDate.split('T')[0] : '',
       status: s.status || (s.isActive ? 'PUBLISHED' : 'DRAFT'),
     });
-    setShowForm(true);
+    navigate(`/admin/scholarships/${s.id}/edit`);
   };
 
   const handleDelete = async (id: string) => {
@@ -112,18 +115,18 @@ export const AdminScholarshipsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className={isFormPage ? 'hidden' : 'flex justify-between items-center'}>
         <div>
           <h1 className="text-2xl font-black text-slate-900">Scholarships</h1>
           <p className="text-xs text-slate-500">Manage scholarship listings</p>
         </div>
-        <button onClick={() => { resetForm(); setShowForm(true); }}
+        <button onClick={() => { resetForm(); navigate('/admin/scholarships/new'); }}
           className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl flex items-center space-x-2">
           <Plus className="w-4 h-4" /><span>Add Scholarship</span>
         </button>
       </div>
 
-      {showForm && (
+      {isFormPage && (
         <div className="bg-white rounded-3xl border border-slate-200 p-6">
           <h2 className="text-lg font-bold text-slate-900 mb-4">{editingId ? 'Edit Scholarship' : 'Add Scholarship'}</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -179,13 +182,13 @@ export const AdminScholarshipsPage: React.FC = () => {
             </div>
             <div className="flex space-x-3 pt-4">
               <button type="submit" className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl">{editingId ? 'Update' : 'Add'} Scholarship</button>
-              <button type="button" onClick={() => setShowForm(false)} className="px-6 py-2.5 border border-slate-300 text-slate-700 text-xs font-bold rounded-xl">Cancel</button>
+              <button type="button" onClick={() => navigate('/admin/scholarships')} className="px-6 py-2.5 border border-slate-300 text-slate-700 text-xs font-bold rounded-xl">Cancel</button>
             </div>
           </form>
         </div>
       )}
 
-      <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+      <div className={isFormPage ? 'hidden' : 'bg-white rounded-3xl border border-slate-200 overflow-hidden'}>
         <table className="w-full text-sm">
           <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
             <tr>

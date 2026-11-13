@@ -54,7 +54,7 @@ export const ScholarshipsPage: React.FC = () => {
       <div>
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 mb-3"
+          className="inline-flex w-fit items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 mb-5"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{language === 'gu' ? 'મુખ્ય પૃષ્ઠ પર પાછા જાઓ' : 'Back to Home'}</span>
@@ -108,7 +108,7 @@ export const ScholarshipsPage: React.FC = () => {
             >
               <div>
                 {item.imageUrl && (
-                  <div className="aspect-[16/9] w-full overflow-hidden bg-slate-100">
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
                     <img
                       src={item.imageUrl}
                       alt={language === 'gu' ? item.titleGu : item.titleEn}

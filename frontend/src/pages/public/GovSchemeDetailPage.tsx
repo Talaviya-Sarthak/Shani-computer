@@ -69,7 +69,7 @@ export const GovSchemeDetailPage: React.FC = () => {
       </Link>
 
       <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-md space-y-8">
-        {scheme.imageUrl && <img src={scheme.imageUrl} alt="" className="max-h-[28rem] w-full rounded-2xl object-cover" />}
+        {scheme.imageUrl && <img src={scheme.imageUrl} alt="" className="h-64 w-full rounded-2xl object-cover sm:h-80 lg:h-[28rem]" />}
         <div>
           <span className="text-xs font-bold text-teal-800 bg-teal-100 px-3 py-1 rounded-full uppercase tracking-wider">
             {language === 'gu' ? 'કલ્યાણકારી યોજના' : 'Welfare Scheme'}

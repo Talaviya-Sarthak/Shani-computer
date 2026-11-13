@@ -50,7 +50,7 @@ export const PrivateJobDetailPage: React.FC = () => {
       </Link>
       <article className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         {(job.imageUrl || job.companyLogo) && (
-          <img src={job.imageUrl || job.companyLogo} alt="" className="max-h-[28rem] w-full object-cover" />
+          <img src={job.imageUrl || job.companyLogo} alt="" className="h-64 w-full object-cover sm:h-80 lg:h-[28rem]" />
         )}
         <div className="space-y-6 p-6 sm:p-10">
           <div>

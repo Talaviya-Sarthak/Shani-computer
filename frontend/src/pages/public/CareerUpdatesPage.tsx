@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Award, FileText, CheckSquare, Calendar, ExternalLink, Download } from 'lucide-react';
+import { Award, FileText, CheckSquare, Calendar, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
 import { CareerUpdate } from '../../types';
@@ -122,18 +122,6 @@ export const CareerUpdatesPage: React.FC = () => {
                 </div>
 
                 <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-end space-x-3">
-                  {item.fileUrl && (
-                    <a
-                      href={item.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-4 py-2 rounded-lg flex items-center space-x-1.5 transition-colors"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>{t('common.download')}</span>
-                    </a>
-                  )}
-
                   {item.externalLink && (
                     <a
                       href={item.externalLink}

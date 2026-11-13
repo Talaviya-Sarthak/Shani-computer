@@ -8,7 +8,7 @@ import { BilingualInput, BilingualTextarea } from '../../components/admin/Biling
 
 type Tab = 'resources' | 'universities' | 'newspapers';
 
-const emptyResource = { titleEn: '', titleGu: '', subcategory: 'CCC', descriptionEn: '', descriptionGu: '', fileUrl: '', externalDownloadUrl: '', language: 'BOTH', isFeatured: false, isActive: true };
+const emptyResource = { titleEn: '', titleGu: '', subcategory: 'CCC', descriptionEn: '', descriptionGu: '', language: 'BOTH', isFeatured: false, isActive: true };
 const emptyUniversity = { nameEn: '', nameGu: '', locationEn: '', locationGu: '', websiteUrl: '', admissionUrl: '', examUrl: '', resultsUrl: '', descriptionEn: '', descriptionGu: '', logoUrl: '', isActive: true };
 const emptyNewspaper = { nameEn: '', nameGu: '', websiteUrl: '', ePaperUrl: '', descriptionEn: '', descriptionGu: '', logoUrl: '', category: 'Daily', sortOrder: 0, isActive: true };
 
@@ -123,7 +123,7 @@ export const AdminEducationPage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-700">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
-                {tab === 'resources' && <tr><th className="py-3.5 px-4">Title</th><th className="py-3.5 px-4">Subcategory</th><th className="py-3.5 px-4">Language</th><th className="py-3.5 px-4">File URL</th><th className="py-3.5 px-4 text-right">Actions</th></tr>}
+                {tab === 'resources' && <tr><th className="py-3.5 px-4">Title</th><th className="py-3.5 px-4">Subcategory</th><th className="py-3.5 px-4">Language</th><th className="py-3.5 px-4 text-right">Actions</th></tr>}
                 {tab === 'universities' && <tr><th className="py-3.5 px-4">Name</th><th className="py-3.5 px-4">Location</th><th className="py-3.5 px-4">Website</th><th className="py-3.5 px-4">Admission</th><th className="py-3.5 px-4">Results</th><th className="py-3.5 px-4 text-right">Actions</th></tr>}
                 {tab === 'newspapers' && <tr><th className="py-3.5 px-4">Name</th><th className="py-3.5 px-4">Category</th><th className="py-3.5 px-4">Website</th><th className="py-3.5 px-4">ePaper</th><th className="py-3.5 px-4 text-right">Actions</th></tr>}
               </thead>
@@ -133,7 +133,6 @@ export const AdminEducationPage: React.FC = () => {
                     <td className="py-3.5 px-4 font-bold text-slate-900">{r.titleEn}</td>
                     <td className="py-3.5 px-4"><Badge variant="neutral">{r.subcategory}</Badge></td>
                     <td className="py-3.5 px-4">{r.language}</td>
-                    <td className="py-3.5 px-4 truncate max-w-xs text-blue-600">{r.fileUrl || r.externalDownloadUrl || '—'}</td>
                     <td className="py-3.5 px-4 text-right space-x-1">
                       <button onClick={() => openEdit(r)} className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50"><Edit className="w-4 h-4" /></button>
                       <button onClick={() => handleDelete(r.id)} className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"><Trash2 className="w-4 h-4" /></button>
@@ -204,14 +203,6 @@ export const AdminEducationPage: React.FC = () => {
                       <option value="ENGLISH">English</option>
                     </select>
                   </div>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-700">File URL (PDF / Upload path)</label>
-                  <input type="text" value={resForm.fileUrl} onChange={(e) => setResForm({ ...resForm, fileUrl: e.target.value })} placeholder="https://... or /uploads/..." className="w-full px-3.5 py-2 border rounded-xl text-sm" />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-700">External Download URL</label>
-                  <input type="text" value={resForm.externalDownloadUrl} onChange={(e) => setResForm({ ...resForm, externalDownloadUrl: e.target.value })} placeholder="https://drive.google.com/..." className="w-full px-3.5 py-2 border rounded-xl text-sm" />
                 </div>
                 <label className="flex items-center space-x-2 text-xs font-bold text-slate-700 cursor-pointer">
                   <input type="checkbox" checked={resForm.isFeatured} onChange={(e) => setResForm({ ...resForm, isFeatured: e.target.checked })} />

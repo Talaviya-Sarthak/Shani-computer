@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Edit, Plus, Trash2, X } from 'lucide-react';
 import { api } from '../../services/api';
 import { Spinner } from '../../components/common/Spinner';
@@ -21,9 +22,11 @@ const emptyForm: PrivateJobForm = {
 export const AdminPrivateJobsPage: React.FC = () => {
   const [jobs, setJobs] = useState<PrivateJob[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
   const [editingJob, setEditingJob] = useState<PrivateJob | null>(null);
   const [form, setForm] = useState<PrivateJobForm>(emptyForm);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isFormPage = location.pathname.endsWith('/new') || location.pathname.endsWith('/edit');
 
   const fetchJobs = async () => {
     try {
@@ -42,7 +45,7 @@ export const AdminPrivateJobsPage: React.FC = () => {
   const openCreate = () => {
     setEditingJob(null);
     setForm({ ...emptyForm });
-    setShowForm(true);
+    navigate('/admin/private-jobs/new');
   };
 
   const openEdit = (job: PrivateJob) => {
@@ -60,7 +63,7 @@ export const AdminPrivateJobsPage: React.FC = () => {
       status: job.status || (job.isActive ? 'PUBLISHED' : 'DRAFT'),
       isFeatured: job.isFeatured, isActive: job.isActive,
     });
-    setShowForm(true);
+    navigate(`/admin/private-jobs/${job.id}/edit`);
   };
 
   const update = <K extends keyof PrivateJobForm>(key: K, value: PrivateJobForm[K]) => {
@@ -75,7 +78,7 @@ export const AdminPrivateJobsPage: React.FC = () => {
       } else {
         await api.post('/jobs/private', form);
       }
-      setShowForm(false);
+      navigate('/admin/private-jobs');
       await fetchJobs();
     } catch (error) {
       console.error('Failed to save private job:', error);
@@ -94,6 +97,7 @@ export const AdminPrivateJobsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <div className={isFormPage ? 'hidden' : 'contents'}>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-black text-slate-900">Private Jobs</h1>
@@ -143,13 +147,14 @@ export const AdminPrivateJobsPage: React.FC = () => {
           </div>
         )}
       </div>
+      </div>
 
-      {showForm && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 p-4 backdrop-blur-sm">
-          <div className="relative mx-auto my-8 max-w-3xl rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
-            <button onClick={() => setShowForm(false)} className="absolute right-5 top-5 text-slate-400 hover:text-slate-700"><X className="h-6 w-6" /></button>
+      {isFormPage && (
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <div className="relative">
+            <button onClick={() => navigate('/admin/private-jobs')} className="absolute right-5 top-5 text-slate-400 hover:text-slate-700"><X className="h-6 w-6" /></button>
             <h2 className="mb-6 text-xl font-black text-slate-900">{editingJob ? 'Edit Private Job' : 'Add Private Job'}</h2>
-            <form onSubmit={handleSubmit} className="max-h-[75vh] space-y-4 overflow-y-auto pr-2">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <BilingualInput labelEn="Job Title" valueEn={form.titleEn} valueGu={form.titleGu} onChangeEn={(v) => update('titleEn', v)} onChangeGu={(v) => update('titleGu', v)} required />
               <FileUpload label="Display Image (લિસ્ટિંગ ફોટો)" value={form.imageUrl} onChange={(url) => update('imageUrl', url)} folder="private-jobs" />
               <div className="grid gap-4 sm:grid-cols-2">
@@ -201,7 +206,7 @@ export const AdminPrivateJobsPage: React.FC = () => {
                 <label><input type="checkbox" checked={form.isActive} onChange={(e) => update('isActive', e.target.checked)} className="mr-2" />Publish active</label>
               </div>
               <div className="flex justify-end gap-3 border-t pt-4">
-                <button type="button" onClick={() => setShowForm(false)} className="rounded-xl border px-5 py-2.5 text-xs font-bold text-slate-600">Cancel</button>
+                <button type="button" onClick={() => navigate('/admin/private-jobs')} className="rounded-xl border px-5 py-2.5 text-xs font-bold text-slate-600">Cancel</button>
                 <button type="submit" className="rounded-xl bg-blue-600 px-6 py-2.5 text-xs font-bold text-white hover:bg-blue-700">Save Private Job</button>
               </div>
             </form>

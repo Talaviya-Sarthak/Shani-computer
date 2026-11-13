@@ -1,5 +1,21 @@
 import axios from 'axios';
 
+type ApiActivityListener = (pending: boolean) => void;
+const activityListeners = new Set<ApiActivityListener>();
+let pendingMutations = 0;
+
+const notifyActivity = () => {
+  const pending = pendingMutations > 0;
+  activityListeners.forEach((listener) => listener(pending));
+};
+
+export const subscribeToApiActivity = (listener: ApiActivityListener) => {
+  activityListeners.add(listener);
+  return () => {
+    activityListeners.delete(listener);
+  };
+};
+
 const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').trim();
 const cleanBaseUrl = rawBaseUrl.endsWith('/') ? rawBaseUrl.slice(0, -1) : rawBaseUrl;
 const apiBaseUrl = cleanBaseUrl
@@ -16,10 +32,29 @@ export const api = axios.create({
   },
 });
 
+api.interceptors.request.use((config) => {
+  if ((config.method || 'get').toLowerCase() !== 'get') {
+    pendingMutations += 1;
+    notifyActivity();
+  }
+  return config;
+});
+
+const completeMutation = (config?: { method?: string }) => {
+  if ((config?.method || 'get').toLowerCase() !== 'get') {
+    pendingMutations = Math.max(0, pendingMutations - 1);
+    notifyActivity();
+  }
+};
+
 // Response interceptor to catch 401 and attempt automatic token refresh
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    completeMutation(response.config);
+    return response;
+  },
   async (error) => {
+    completeMutation(error.config);
     const originalRequest = error.config;
     if (
       error.response?.status === 401 &&

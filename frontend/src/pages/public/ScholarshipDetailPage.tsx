@@ -88,7 +88,7 @@ export const ScholarshipDetailPage: React.FC = () => {
 
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
         {scholarship.imageUrl && (
-          <div className="aspect-[21/9] w-full max-h-80 overflow-hidden bg-slate-100 border-b border-slate-200">
+          <div className="h-64 w-full overflow-hidden bg-slate-100 border-b border-slate-200 sm:h-80 lg:h-[28rem]">
             <img src={scholarship.imageUrl} alt={title} className="w-full h-full object-cover" />
           </div>
         )}

@@ -38,7 +38,7 @@ export const TeamSection: React.FC = () => {
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {members.map((member) => (
         <article key={member.id} className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-center shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg">
-          <div className="aspect-[4/3] bg-slate-100">
+          <div className="aspect-[4/3] w-full bg-slate-100">
             {member.imageUrl ? (
               <img src={member.imageUrl} alt={language === 'gu' ? member.nameGu : member.nameEn} className="h-full w-full object-cover" />
             ) : (

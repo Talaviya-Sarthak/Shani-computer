@@ -6,8 +6,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum Role {
@@ -273,7 +274,6 @@ model GovernmentJob {
   selectionProcessGu String?
   startDate          DateTime?
   endDate            DateTime?
-  officialPdfUrl     String?
   applyUrl           String?
   descriptionEn      String
   descriptionGu      String
@@ -337,7 +337,6 @@ model CareerUpdate {
   slug          String           @unique
   type          CareerUpdateType
   organization  String
-  fileUrl       String?
   externalLink  String?
   descriptionEn String?
   descriptionGu String?
@@ -431,8 +430,6 @@ model EducationalResource {
   subcategory        EducationSubCategory @default(GENERAL)
   descriptionEn      String?
   descriptionGu      String?
-  fileUrl            String?
-  externalDownloadUrl String?
   thumbnailUrl       String?
   fileSize           String?
   language           LanguageAvailability @default(BOTH)
@@ -835,7 +832,6 @@ model Admission {
   publicationDate DateTime @default(now())
   status          PublicationStatus @default(DRAFT)
   applyUrl        String?
-  notificationUrl String?
   startDate       DateTime?
   endDate         DateTime?
   imageUrl        String?

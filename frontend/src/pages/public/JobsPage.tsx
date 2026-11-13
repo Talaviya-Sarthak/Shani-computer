@@ -94,7 +94,7 @@ export const JobsPage: React.FC<{ defaultType?: 'all' | 'govt' | 'private' }> = 
       {/* Page Header */}
       <div className="bg-gradient-to-r from-blue-900 to-indigo-900 rounded-3xl p-8 text-white shadow-xl">
         <div className="max-w-2xl space-y-2">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-200 hover:text-white transition-colors">
+          <Link to="/" className="inline-flex w-fit items-center gap-1.5 mb-4 text-sm font-semibold text-blue-200 hover:text-white transition-colors">
             <ArrowLeft className="w-4 h-4" />
             {language === 'gu' ? 'હોમ પર પાછા જાઓ' : 'Back to Home'}
           </Link>
@@ -215,10 +215,10 @@ export const JobsPage: React.FC<{ defaultType?: 'all' | 'govt' | 'private' }> = 
             {govtJobs.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500">{t('common.no_records')}</div>
             ) : (
-              <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {govtJobs.map((job) => (
-                  <Link key={job.id} to={`/jobs/govt/${job.slug}`} className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md md:flex-row md:items-center">
-                    {job.imageUrl && <img src={getAssetUrl(job.imageUrl)} alt="" className="h-40 w-full rounded-xl object-cover md:w-56" />}
+                  <Link key={job.id} to={`/jobs/govt/${job.slug}`} className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+                    {job.imageUrl && <img src={getAssetUrl(job.imageUrl)} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />}
                     <div>
                       <p className="text-xs font-bold text-blue-700">{getField(job, 'organization')}</p>
                       <h3 className="mt-2 text-lg font-bold text-slate-900">{getField(job, 'title')}</h3>
@@ -234,10 +234,10 @@ export const JobsPage: React.FC<{ defaultType?: 'all' | 'govt' | 'private' }> = 
             {privateJobs.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500">{t('common.no_records')}</div>
             ) : (
-              <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {privateJobs.map((job) => (
-                  <Link key={job.id} to={`/jobs/private/${job.slug}`} className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md md:flex-row md:items-center">
-                    {job.imageUrl && <img src={getAssetUrl(job.imageUrl)} alt="" className="h-40 w-full rounded-xl object-cover md:w-56" />}
+                  <Link key={job.id} to={`/jobs/private/${job.slug}`} className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+                    {job.imageUrl && <img src={getAssetUrl(job.imageUrl)} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />}
                     <div>
                       <p className="text-xs font-bold text-indigo-700">{job.companyName}</p>
                       <h3 className="mt-2 text-lg font-bold text-slate-900">{getField(job, 'title')}</h3>
@@ -255,14 +255,14 @@ export const JobsPage: React.FC<{ defaultType?: 'all' | 'govt' | 'private' }> = 
             {t('common.no_records')}
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {govtJobs.map((job) => (
               <Link
                 key={job.id}
                 to={`/jobs/govt/${job.slug}`}
-                className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-6"
+                className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-6"
               >
-                {job.imageUrl && <img src={getAssetUrl(job.imageUrl)} alt="" className="h-40 w-full rounded-xl object-cover md:w-56" />}
+                {job.imageUrl && <img src={getAssetUrl(job.imageUrl)} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />}
                 <div className="space-y-2.5 max-w-3xl">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-md">
@@ -311,14 +311,14 @@ export const JobsPage: React.FC<{ defaultType?: 'all' | 'govt' | 'private' }> = 
             {t('common.no_records')}
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {privateJobs.map((pJob) => (
               <Link
                 key={pJob.id}
                 to={`/jobs/private/${pJob.slug}`}
-                className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-6"
+                className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-6"
               >
-                {pJob.imageUrl && <img src={getAssetUrl(pJob.imageUrl)} alt="" className="h-40 w-full rounded-xl object-cover md:w-56" />}
+                {pJob.imageUrl && <img src={getAssetUrl(pJob.imageUrl)} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />}
                 <div className="space-y-2 max-w-3xl">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-md">

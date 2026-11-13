@@ -7,9 +7,7 @@ import {
   Calendar,
   Clock,
   IndianRupee,
-  FileText,
   ExternalLink,
-  Download,
   Share2,
   ArrowLeft,
   CheckCircle2,
@@ -83,7 +81,7 @@ export const JobDetailPage: React.FC = () => {
 
       {/* Main Job Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-md space-y-6">
-        {job.imageUrl && <img src={job.imageUrl} alt="" className="max-h-[28rem] w-full rounded-2xl object-cover" />}
+        {job.imageUrl && <img src={job.imageUrl} alt="" className="h-64 w-full rounded-2xl object-cover sm:h-80 lg:h-[28rem]" />}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold text-blue-800 bg-blue-100 px-3 py-1 rounded-full">
@@ -185,18 +183,6 @@ export const JobDetailPage: React.FC = () => {
             >
               <span>{t('common.apply_now')}</span>
               <ExternalLink className="w-4 h-4" />
-            </a>
-          )}
-
-          {job.officialPdfUrl && (
-            <a
-              href={job.officialPdfUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-6 py-3 rounded-xl flex items-center space-x-2 transition-colors"
-            >
-              <Download className="w-4 h-4" />
-              <span>{t('common.official_pdf')}</span>
             </a>
           )}
 

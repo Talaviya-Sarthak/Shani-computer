@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Plus, Edit, Trash2, X, Landmark, CheckCircle } from 'lucide-react';
 import { api } from '../../services/api';
 import { GovernmentService, GovernmentScheme } from '../../types';
@@ -14,8 +15,11 @@ export const AdminGovtPage: React.FC = () => {
   const [schemes, setSchemes] = useState<GovernmentScheme[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { tab } = useParams<{ tab?: string }>();
+  const isFormPage = location.pathname.endsWith('/new') || location.pathname.endsWith('/edit');
 
   const [formData, setFormData] = useState({
     titleEn: '',
@@ -63,6 +67,12 @@ export const AdminGovtPage: React.FC = () => {
     fetchData();
   }, [activeTab]);
 
+  useEffect(() => {
+    if (tab === 'services' || tab === 'schemes') {
+      setActiveTab(tab);
+    }
+  }, [tab]);
+
   const openCreateModal = () => {
     setEditingItem(null);
     setFormData({
@@ -89,7 +99,7 @@ export const AdminGovtPage: React.FC = () => {
       isFeatured: false,
       isActive: true,
     });
-    setShowModal(true);
+    navigate(`/admin/government/${activeTab}/new`);
   };
 
   const openEditModal = (item: any) => {
@@ -118,7 +128,7 @@ export const AdminGovtPage: React.FC = () => {
       isFeatured: item.isFeatured,
       isActive: item.isActive,
     });
-    setShowModal(true);
+    navigate(`/admin/government/${activeTab}/${item.id}/edit`);
   };
 
   const handleDelete = async (id: string) => {
@@ -144,7 +154,7 @@ export const AdminGovtPage: React.FC = () => {
       } else {
         await api.post(endpoint, payload);
       }
-      setShowModal(false);
+      navigate('/admin/government');
       fetchData();
     } catch (err) {
       console.error('Error saving item:', err);
@@ -155,6 +165,7 @@ export const AdminGovtPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <div className={isFormPage ? 'hidden' : 'contents'}>
       <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900">Government Services & Schemes</h1>
@@ -240,13 +251,14 @@ export const AdminGovtPage: React.FC = () => {
           </table>
         </div>}
       </div>
+      </div>
 
-      {/* Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 space-y-6 relative shadow-2xl my-8">
+      {/* Inline add/edit form */}
+      {isFormPage && (
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+          <div className="space-y-6 relative">
             <button
-              onClick={() => setShowModal(false)}
+              onClick={() => navigate('/admin/government')}
               className="absolute top-5 right-5 text-slate-400 hover:text-slate-700"
             >
               <X className="w-6 h-6" />
@@ -324,7 +336,7 @@ export const AdminGovtPage: React.FC = () => {
               <div className="pt-4 border-t flex justify-end space-x-3">
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
+                  onClick={() => navigate('/admin/government')}
                   className="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
                 >
                   Cancel

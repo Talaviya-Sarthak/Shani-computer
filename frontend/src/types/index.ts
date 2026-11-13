@@ -44,7 +44,6 @@ export interface GovernmentJob {
   selectionProcessGu?: string;
   startDate?: string;
   endDate?: string;
-  officialPdfUrl?: string;
   applyUrl?: string;
   descriptionEn: string;
   descriptionGu: string;
@@ -99,7 +98,6 @@ export interface CareerUpdate {
   slug: string;
   type: 'RESULT' | 'ADMIT_CARD' | 'ANSWER_KEY' | 'EXAM_SCHEDULE';
   organization: string;
-  fileUrl?: string;
   externalLink?: string;
   descriptionEn?: string;
   descriptionGu?: string;
@@ -173,8 +171,6 @@ export interface EducationalResource {
   subcategory: 'CCC' | 'COMPUTER_LEARNING' | 'COMPETITIVE_EXAM' | 'GENERAL';
   descriptionEn?: string;
   descriptionGu?: string;
-  fileUrl?: string;
-  externalDownloadUrl?: string;
   thumbnailUrl?: string;
   fileSize?: string;
   language: 'GUJARATI' | 'ENGLISH' | 'BOTH';

@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   GraduationCap,
-  FileText,
-  Download,
   ExternalLink,
   BookOpen,
   Building,
@@ -247,29 +245,6 @@ export const EducationPage: React.FC<{ initialTab?: string }> = ({
                 </div>
 
                 <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
-                  {item.fileUrl && (
-                    <a
-                      href={item.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4 py-2 rounded-lg flex items-center space-x-1.5 transition-colors shadow-sm"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>{language === 'gu' ? 'પીડીએફ ડાઉનલોડ' : 'Download PDF'}</span>
-                    </a>
-                  )}
-
-                  {item.externalDownloadUrl && (
-                    <a
-                      href={item.externalDownloadUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs text-blue-600 hover:underline font-semibold flex items-center space-x-1"
-                    >
-                      <span>Link</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
                 </div>
               </div>
             ))}

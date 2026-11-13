@@ -48,7 +48,7 @@ export const HomeSlideshow: React.FC = () => {
   const current = slides[currentSlide] || slides[0];
 
   return (
-    <div className="relative aspect-[16/7] min-h-56 w-full overflow-hidden rounded-2xl bg-slate-900 shadow-lg sm:min-h-72">
+    <div className="relative h-56 w-full overflow-hidden rounded-2xl bg-slate-900 shadow-lg sm:h-72 lg:h-96">
       {slides.map((slide, index) => (
         <img
           key={slide.id}

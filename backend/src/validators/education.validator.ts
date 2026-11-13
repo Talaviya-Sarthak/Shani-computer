@@ -8,8 +8,6 @@ export const createEduResourceSchema = z.object({
   subcategory: z.enum(['CCC', 'COMPUTER_LEARNING', 'COMPETITIVE_EXAM', 'GENERAL']).default('GENERAL'),
   descriptionEn: z.string().optional(),
   descriptionGu: z.string().optional(),
-  fileUrl: z.string().optional(),
-  externalDownloadUrl: z.string().optional(),
   thumbnailUrl: z.string().optional(),
   fileSize: z.string().optional(),
   language: z.enum(['GUJARATI', 'ENGLISH', 'BOTH']).default('BOTH'),

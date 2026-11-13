@@ -133,7 +133,7 @@ export const AdminTeamPage: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {members.map((member) => (
           <div key={member.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-lg transition-shadow">
-            <div className="aspect-square bg-slate-100 relative">
+            <div className="aspect-[4/3] bg-slate-100 relative">
               {member.imageUrl ? <img src={member.imageUrl} alt={member.nameEn} className="w-full h-full object-cover" /> : (
                 <div className="w-full h-full flex items-center justify-center text-slate-400"><ImageIcon className="w-12 h-12" /></div>
               )}

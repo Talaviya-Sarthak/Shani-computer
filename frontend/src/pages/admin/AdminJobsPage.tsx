@@ -1,19 +1,22 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus, Edit, Trash2, Check, X, Search, Briefcase } from 'lucide-react';
 import { api } from '../../services/api';
 import { GovernmentJob, Category } from '../../types';
 import { Badge } from '../../components/common/Badge';
 import { Spinner } from '../../components/common/Spinner';
+import { FileUpload } from '../../components/common/FileUpload';
 import { BilingualInput } from '../../components/admin/BilingualField';
 import { RichTextEditor } from '../../components/common/RichTextEditor';
-import { FileUpload } from '../../components/common/FileUpload';
 
 export const AdminJobsPage: React.FC = () => {
   const [jobs, setJobs] = useState<GovernmentJob[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
   const [editingJob, setEditingJob] = useState<GovernmentJob | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isFormPage = location.pathname.endsWith('/new') || location.pathname.endsWith('/edit');
 
   const [formData, setFormData] = useState({
     titleEn: '',
@@ -30,7 +33,6 @@ export const AdminJobsPage: React.FC = () => {
     startDate: '',
     endDate: '',
     applyUrl: '',
-    officialPdfUrl: '',
     descriptionEn: '',
     descriptionGu: '',
     imageUrl: '',
@@ -79,7 +81,6 @@ export const AdminJobsPage: React.FC = () => {
       startDate: '',
       endDate: '',
       applyUrl: '',
-      officialPdfUrl: '',
       descriptionEn: '',
       descriptionGu: '',
       imageUrl: '',
@@ -90,7 +91,7 @@ export const AdminJobsPage: React.FC = () => {
       isFeatured: false,
       isActive: true,
     });
-    setShowModal(true);
+    navigate('/admin/jobs/new');
   };
 
   const openEditModal = (job: GovernmentJob) => {
@@ -110,7 +111,6 @@ export const AdminJobsPage: React.FC = () => {
       startDate: job.startDate ? job.startDate.substring(0, 10) : '',
       endDate: job.endDate ? job.endDate.substring(0, 10) : '',
       applyUrl: job.applyUrl || '',
-      officialPdfUrl: job.officialPdfUrl || '',
       descriptionEn: job.descriptionEn,
       descriptionGu: job.descriptionGu,
       imageUrl: job.imageUrl || '',
@@ -121,7 +121,7 @@ export const AdminJobsPage: React.FC = () => {
       isFeatured: job.isFeatured,
       isActive: job.isActive,
     });
-    setShowModal(true);
+    navigate(`/admin/jobs/${job.id}/edit`);
   };
 
   const handleDelete = async (id: string) => {
@@ -152,7 +152,7 @@ export const AdminJobsPage: React.FC = () => {
         await api.post('/jobs/govt', payload);
       }
 
-      setShowModal(false);
+      navigate('/admin/jobs');
       fetchJobs();
     } catch (err) {
       console.error('Error saving job:', err);
@@ -161,6 +161,7 @@ export const AdminJobsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <div className={isFormPage ? 'hidden' : 'contents'}>
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-black text-slate-900">Government Jobs Management</h1>
@@ -228,13 +229,14 @@ export const AdminJobsPage: React.FC = () => {
           </table>
         </div>}
       </div>
+      </div>
 
-      {/* Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 space-y-6 relative shadow-2xl my-8">
+      {/* Inline add/edit form */}
+      {isFormPage && (
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+          <div className="space-y-6 relative">
             <button
-              onClick={() => setShowModal(false)}
+              onClick={() => navigate('/admin/jobs')}
               className="absolute top-5 right-5 text-slate-400 hover:text-slate-700"
             >
               <X className="w-6 h-6" />
@@ -244,7 +246,7 @@ export const AdminJobsPage: React.FC = () => {
               {editingJob ? 'Edit Government Job' : 'Add New Government Job'}
             </h3>
 
-            <form onSubmit={handleSubmit} className="space-y-4 max-h-[75vh] overflow-y-auto pr-2">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <BilingualInput
                 labelEn="Title"
                 valueEn={formData.titleEn}
@@ -361,15 +363,6 @@ export const AdminJobsPage: React.FC = () => {
                     className="w-full px-3.5 py-2 border rounded-xl text-sm"
                   />
                 </div>
-                <div>
-                  <FileUpload
-                    label="Official Notification PDF (નોટિફિકેશન PDF)"
-                    value={formData.officialPdfUrl}
-                    onChange={(url) => setFormData({ ...formData, officialPdfUrl: url })}
-                    folder="job-pdfs"
-                    accept="application/pdf,image/*"
-                  />
-                </div>
               </div>
 
               {/* Single Gujarati Rich Text Description */}
@@ -413,7 +406,7 @@ export const AdminJobsPage: React.FC = () => {
               <div className="pt-4 border-t flex justify-end space-x-3">
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
+                  onClick={() => navigate('/admin/jobs')}
                   className="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
                 >
                   Cancel

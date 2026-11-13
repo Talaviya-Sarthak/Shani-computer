@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { GraduationCap, Plus, Search, Edit2, Trash2, Check, X, Star } from 'lucide-react';
 import { api } from '../../services/api';
 import { Spinner } from '../../components/common/Spinner';
@@ -14,7 +15,6 @@ interface AdmissionItem {
   eligibility?: string;
   description: string;
   applyUrl?: string;
-  notificationUrl?: string;
   startDate?: string;
   endDate?: string;
   imageUrl?: string;
@@ -29,8 +29,10 @@ export const AdminAdmissionsPage: React.FC = () => {
   const [admissions, setAdmissions] = useState<AdmissionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<AdmissionItem | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isFormPage = location.pathname.endsWith('/new') || location.pathname.endsWith('/edit');
 
   // Form State
   const [title, setTitle] = useState('');
@@ -39,7 +41,6 @@ export const AdminAdmissionsPage: React.FC = () => {
   const [eligibility, setEligibility] = useState('');
   const [description, setDescription] = useState('');
   const [applyUrl, setApplyUrl] = useState('');
-  const [notificationUrl, setNotificationUrl] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [imageUrl, setImageUrl] = useState('');
@@ -78,7 +79,6 @@ export const AdminAdmissionsPage: React.FC = () => {
     setEligibility('');
     setDescription('');
     setApplyUrl('');
-    setNotificationUrl('');
     setStartDate('');
     setEndDate('');
     setImageUrl('');
@@ -88,7 +88,7 @@ export const AdminAdmissionsPage: React.FC = () => {
     setIsFeatured(false);
     setIsActive(true);
     setError(null);
-    setIsModalOpen(true);
+    navigate('/admin/admissions/new');
   };
 
   const openEditModal = (item: AdmissionItem) => {
@@ -99,7 +99,6 @@ export const AdminAdmissionsPage: React.FC = () => {
     setEligibility(item.eligibility || '');
     setDescription(item.description);
     setApplyUrl(item.applyUrl || '');
-    setNotificationUrl(item.notificationUrl || '');
     setStartDate(item.startDate ? new Date(item.startDate).toISOString().split('T')[0] : '');
     setEndDate(item.endDate ? new Date(item.endDate).toISOString().split('T')[0] : '');
     setImageUrl(item.imageUrl || '');
@@ -109,7 +108,7 @@ export const AdminAdmissionsPage: React.FC = () => {
     setIsFeatured(item.isFeatured);
     setIsActive(item.isActive);
     setError(null);
-    setIsModalOpen(true);
+    navigate(`/admin/admissions/${item.id}/edit`);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -134,7 +133,6 @@ export const AdminAdmissionsPage: React.FC = () => {
         eligibility: eligibility.trim() || null,
         description,
         applyUrl: applyUrl.trim() || null,
-        notificationUrl: notificationUrl.trim() || null,
         startDate: startDate || null,
         endDate: endDate || null,
         imageUrl: imageUrl || null,
@@ -152,8 +150,8 @@ export const AdminAdmissionsPage: React.FC = () => {
         await api.post('/admissions', payload);
       }
 
-      setIsModalOpen(false);
-      fetchAdmissions();
+      navigate('/admin/admissions');
+      await fetchAdmissions();
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to save admission');
     } finally {
@@ -173,6 +171,7 @@ export const AdminAdmissionsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <div className={isFormPage ? 'hidden' : 'contents'}>
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -277,11 +276,11 @@ export const AdminAdmissionsPage: React.FC = () => {
           </table>
         </div>
       )}
+      </div>
 
-      {/* Modal Dialog */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 my-8">
+      {/* Inline add/edit form */}
+      {isFormPage && (
+        <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
             <h2 className="text-lg font-black text-slate-900">
               {editingItem ? 'Edit Admission' : 'Add New Admission'}
             </h2>
@@ -368,18 +367,6 @@ export const AdminAdmissionsPage: React.FC = () => {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                    Notification PDF URL (નોટિફિકેશન લિંક)
-                  </label>
-                  <input
-                    type="url"
-                    value={notificationUrl}
-                    onChange={(e) => setNotificationUrl(e.target.value)}
-                    placeholder="https://..."
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                  />
-                </div>
               </div>
 
               {/* Direct File Upload for Banner/Image */}
@@ -433,7 +420,7 @@ export const AdminAdmissionsPage: React.FC = () => {
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={() => navigate('/admin/admissions')}
                   className="px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition"
                 >
                   Cancel
@@ -447,7 +434,6 @@ export const AdminAdmissionsPage: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
         </div>
       )}
     </div>

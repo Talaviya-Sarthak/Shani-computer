@@ -111,12 +111,22 @@ export const App: React.FC = () => {
               <Route path="overview" element={<AdminOverviewPage />} />
 
               {/* 7 Core Categories */}
+              <Route path="jobs/new" element={<AdminJobsPage />} />
+              <Route path="jobs/:id/edit" element={<AdminJobsPage />} />
               <Route path="jobs" element={<AdminJobsPage />} />
+              <Route path="private-jobs/new" element={<AdminPrivateJobsPage />} />
+              <Route path="private-jobs/:id/edit" element={<AdminPrivateJobsPage />} />
               <Route path="private-jobs" element={<AdminPrivateJobsPage />} />
+              <Route path="government/:tab/new" element={<AdminGovtPage />} />
+              <Route path="government/:tab/:id/edit" element={<AdminGovtPage />} />
               <Route path="government" element={<AdminGovtPage />} />
               <Route path="call-letters" element={<AdminCallLettersPage />} />
               <Route path="results" element={<AdminResultsPage />} />
+              <Route path="admissions/new" element={<AdminAdmissionsPage />} />
+              <Route path="admissions/:id/edit" element={<AdminAdmissionsPage />} />
               <Route path="admissions" element={<AdminAdmissionsPage />} />
+              <Route path="scholarships/new" element={<AdminScholarshipsPage />} />
+              <Route path="scholarships/:id/edit" element={<AdminScholarshipsPage />} />
               <Route path="scholarships" element={<AdminScholarshipsPage />} />
 
               {/* Homepage, Branding & Operations */}

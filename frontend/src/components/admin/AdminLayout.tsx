@@ -19,13 +19,18 @@ import {
   LogOut,
   ExternalLink,
   Shield,
+  Loader2,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { subscribeToApiActivity } from '../../services/api';
 
 export const AdminLayout: React.FC = () => {
   const { admin, isAuthenticated, isLoading, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [processing, setProcessing] = React.useState(false);
+
+  React.useEffect(() => subscribeToApiActivity(setProcessing), []);
 
   React.useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -81,6 +86,12 @@ export const AdminLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col md:flex-row">
+      {processing && (
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-lg">
+          <Loader2 className="h-4 w-4 animate-spin text-blue-300" />
+          Processing...
+        </div>
+      )}
       {/* Sidebar */}
       <aside className="w-full md:w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0">
         <div className="p-5 border-b border-slate-800 flex items-center justify-between">
